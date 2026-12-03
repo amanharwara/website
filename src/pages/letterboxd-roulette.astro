@@ -1,0 +1,16 @@
+---
+import Header from "../components/Header.astro";
+import LetterboxdRoulette from "../components/LetterboxdRoulette";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Letterboxd Roulette | Aman Harwara">
+  <Header />
+  <main class="mt-12 max-w-4xl sm:mt-16">
+    <h2 class="text-3xl font-semibold sm:text-5xl">Letterboxd Roulette</h2>
+    <p class="mt-4 text-lg text-zinc-300">
+      Pick a random film from your Letterboxd watchlist.
+    </p>
+    <LetterboxdRoulette client:load />
+  </main>
+</Layout>
