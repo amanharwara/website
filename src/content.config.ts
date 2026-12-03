@@ -1,7 +1,13 @@
-import { z, defineCollection } from "astro:content";
+import { defineCollection } from "astro:content";
+import { glob } from "astro/loaders";
+import { z } from "astro/zod";
 
 const musicCollection = defineCollection({
-  type: "data",
+  loader: glob({
+    pattern: "**/*.{yaml,yml}",
+    base: "./src/content/music",
+    generateId: ({ entry }) => entry.replace(/\.ya?ml$/, ""),
+  }),
   schema: z.object({
     title: z.string(),
     date: z.string(),

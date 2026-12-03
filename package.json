@@ -3,6 +3,9 @@
   "type": "module",
   "version": "0.0.1",
   "private": true,
+  "engines": {
+    "node": "^22.23.4 || 24.x"
+  },
   "scripts": {
     "dev": "astro dev --port 4000 --host",
     "start": "astro dev --port 4000 --host",
@@ -11,18 +14,19 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/solid-js": "^4.0.1",
-    "@astrojs/tailwind": "^5.1.0",
+    "@astrojs/solid-js": "^7.1.6",
     "@fontsource/inter": "^5.0.16",
-    "astro": "^4.4.9",
+    "astro": "^7.4.14",
     "octokit": "^3.1.2",
     "sass": "^1.71.1",
-    "solid-js": "^1.8.15",
+    "solid-js": "^1.9.13",
     "tailwindcss": "^3.4.1"
   },
   "devDependencies": {
     "@typescript-eslint/parser": "^7.1.0",
+    "autoprefixer": "^10.4.15",
     "eslint": "^8.57.0",
-    "eslint-plugin-astro": "^0.31.4"
+    "eslint-plugin-astro": "^0.31.4",
+    "postcss": "^8.5.0"
   }
 }
