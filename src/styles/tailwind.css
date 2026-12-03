@@ -1,3 +1,10 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss" source("..");
+
+@theme {
+  --shadow-card: 0 0 0 1.25rem --alpha(var(--color-slate-950) / 50%);
+}
+
+@utility drop-shadow-album {
+  filter: drop-shadow(0 10px 8px rgb(0 0 0 / 4%))
+    drop-shadow(0 4px 3px rgb(0 0 0 / 10%));
+}
