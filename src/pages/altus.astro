@@ -13,7 +13,6 @@ const eyebrow = "mb-6 text-[.8125rem] font-medium tracking-[.13em] leading-[1.65
 const button = "inline-flex items-center justify-center gap-2.5 rounded-[7px] border border-[#ffffff20] text-white font-medium leading-normal transition-[background-color,transform] duration-200 motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none";
 const disclosure = "group/disclosure border-b border-[#ffffff18] first:border-t";
 const summary = "flex cursor-pointer list-none items-center justify-between gap-5 leading-[1.65] after:text-xl after:leading-[1.65] after:font-normal after:text-[#9f98c5] after:content-['+'] group-open/disclosure:after:content-['−'] [&::-webkit-details-marker]:hidden";
-const disclosureText = "text-[#b4adcb] [&_a]:text-[#acc6ff] [&_a]:underline [&_a]:underline-offset-[3px]";
 const installCommand = "mb-3.5 rounded-[5px] border border-[#ffffff12] bg-[#05031866] p-3 text-[.8125rem] leading-[1.65] whitespace-pre-wrap text-[#d5e2ff] [overflow-wrap:anywhere]";
 const bentoCard = "flex flex-col justify-between rounded-[14px] border border-[#ffffff16] bg-[radial-gradient(ellipse_at_0%_0%,#302b6360,transparent_68%),linear-gradient(#151230,#151230)] p-8 max-[1050px]:p-7 max-[480px]:p-5";
 const accountTabs = [
@@ -354,16 +353,6 @@ const platforms = [
           ))}
         </div>
         <p class="mt-7 text-center text-[.8125rem] leading-[1.9] text-[#9e97b9] [&_a]:text-[#b7caff] [&_a]:underline [&_a]:underline-offset-4 max-[480px]:text-left">Downloads are hosted on GitHub. Choose the file for your platform on the release page.<br /><a href={`${repository}#installation`}>Installation help</a><span aria-hidden="true"> · </span><a href={`${repository}/releases`}>All releases & release notes</a></p>
-      </section>
-
-      <section class={pageWidth + " grid grid-cols-[1fr_1.3fr] gap-[100px] pb-[110px] max-[1050px]:gap-12 max-[800px]:grid-cols-1 max-[800px]:gap-[30px] max-[800px]:pb-20"} aria-labelledby="faq-title">
-        <h2 id="faq-title" class="text-[2rem] font-medium leading-[1.15] tracking-[-.055em]">Common questions</h2>
-        <div>
-          <details class={disclosure}><summary class={summary + " py-[21px] text-[.9375rem]"}>Is Altus an official WhatsApp app?</summary><p class={disclosureText + " pb-6 text-[.9375rem]"}>Altus is an independent, open-source desktop client built around WhatsApp Web using Electron. It is not affiliated with or endorsed by WhatsApp or Meta.</p></details>
-          <details class={disclosure}><summary class={summary + " py-[21px] text-[.9375rem]"}>Can I use more than one account?</summary><p class={disclosureText + " pb-6 text-[.9375rem]"}>Yes. Altus supports multiple WhatsApp accounts in separate tabs, so you can keep your personal and work conversations in one window.</p></details>
-          <details class={disclosure}><summary class={summary + " py-[21px] text-[.9375rem]"}>Is Altus free?</summary><p class={disclosureText + " pb-6 text-[.9375rem]"}>Altus is free and open source under the GPL-3.0 license. You can read the code, report issues, or contribute on <a href={repository}>GitHub</a>.</p></details>
-          <details class={disclosure}><summary class={summary + " py-[21px] text-[.9375rem]"}>How do I install Altus?</summary><p class={disclosureText + " pb-6 text-[.9375rem]"}>Follow the <a href={`${repository}#installation`}>installation guide</a> for your operating system. It includes help with Windows security prompts, Apple silicon setup, and Linux AppImages. For other problems, <a href={`${repository}/issues`}>browse or open an issue</a>.</p></details>
-        </div>
       </section>
     </main>
 
