@@ -19,6 +19,12 @@ const bentoCardSm = "group/card flex flex-col justify-between overflow-hidden ro
 const shotBleedLg = "relative -mx-8 -mb-8 mt-7 overflow-hidden border-t border-[#ffffff14] bg-[radial-gradient(ellipse_85%_65%_at_50%_0%,#443b8c52,transparent_75%),linear-gradient(#0b091e,#0b091e)] after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:z-20 after:h-16 after:bg-gradient-to-t after:from-[#0b091e] after:via-[#0b091e99] after:to-transparent max-[1050px]:-mx-7 max-[1050px]:-mb-7 max-[480px]:-mx-5 max-[480px]:-mb-5";
 const shotGridStage = "relative -mx-8 -mb-8 mt-7 flex items-center justify-center overflow-hidden border-t border-[#ffffff14] bg-[radial-gradient(ellipse_75%_75%_at_50%_20%,#0365db2c,transparent_70%),linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px),linear-gradient(#0b091e,#0b091e)] bg-[length:100%_100%,28px_28px,28px_28px,100%_100%] max-[1050px]:-mx-7 max-[1050px]:-mb-7 max-[480px]:-mx-5 max-[480px]:-mb-5";
 const shotGridStageSm = "relative -mx-7 -mb-7 mt-6 flex items-center justify-center overflow-hidden border-t border-[#ffffff14] bg-[radial-gradient(ellipse_75%_80%_at_50%_50%,#0365db30,transparent_70%),linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px),linear-gradient(#0b091e,#0b091e)] bg-[length:100%_100%,24px_24px,24px_24px,100%_100%] max-[1050px]:-mx-6 max-[1050px]:-mb-6 max-[480px]:-mx-5 max-[480px]:-mb-5";
+const wipeThemes = [
+  { id: "altus", name: "Altus", dot: "bg-[#0365db]" },
+  { id: "dark", name: "Dark", dot: "bg-[#7289da]" },
+  { id: "mint", name: "Mint", dot: "bg-[#40c486]" },
+  { id: "coffee", name: "Coffee", dot: "bg-[#c7a589]" },
+];
 const platforms = [
   { name: "Windows", symbol: "windows", requirement: "Windows 10 or newer", format: ".exe installer", downloadLabel: "Get .exe on GitHub", note: "Download the .exe file and follow the setup wizard." },
   { name: "macOS", symbol: "apple", requirement: "macOS 13 or newer", format: ".dmg · Intel & Apple silicon", downloadLabel: "Get .dmg on GitHub", note: "Choose the regular .dmg for Intel, or the -arm64.dmg for Apple silicon." },
@@ -107,9 +113,69 @@ const platforms = [
               <h3 class="mt-5 text-[1.375rem] font-medium leading-snug tracking-[-.03em]">Custom themes &amp; CSS</h3>
               <p class="mt-2.5 text-[.9375rem] leading-[1.7] text-[#b4b0cd]">Choose a built-in preset, customize background, text, and accent colors, or write custom CSS for WhatsApp Web.</p>
             </div>
-            <div class={shotBleedLg + " h-[320px] max-[480px]:h-[260px]"}>
-              <img class="pointer-events-none absolute top-4 -right-5 z-0 w-[58%] rounded-tl-[10px] border border-[#ffffff24] opacity-75 shadow-[0_18px_40px_#0008] transition-transform duration-300 motion-safe:group-hover/card:translate-x-1 motion-safe:group-hover/card:-translate-y-1" src="/assets/altus/features/theme-editor.webp" width="464" height="540" alt="" aria-hidden="true" loading="lazy" />
-              <img class="relative z-10 mt-8 ml-5 block w-[74%] rounded-t-[10px] border border-[#8ebcff38] shadow-[0_24px_48px_#000b] transition-transform duration-300 motion-safe:group-hover/card:-translate-y-1.5 max-[480px]:mt-6 max-[480px]:ml-3.5 max-[480px]:w-[78%]" src="/assets/altus/features/themes.webp" width="544" height="478" alt="Altus Theme Manager showing built-in Default, Dark, and Altus WhatsApp themes alongside the Add Theme color and CSS editor." loading="lazy" />
+            <div class={shotGridStage + " h-[320px] flex-col gap-3.5 px-6 py-5 max-[480px]:h-auto max-[480px]:px-4 max-[480px]:py-5"}>
+              <div
+                class="relative z-10 h-[212px] w-full max-w-[396px] cursor-ew-resize touch-none overflow-hidden rounded-[12px] border border-[#ffffff22] shadow-[0_24px_48px_#000a,0_0_36px_#0365db1e] select-none [--wipe-bg:#14112e] [--wipe-surface:#231f47] [--wipe-accent:#0365db] [--wipe-ink:#ffffff] [--wipe-bar:#191538] [--wipe-tag:#9ec5ff] data-[wipe-theme=dark]:[--wipe-bg:#1f232a] data-[wipe-theme=dark]:[--wipe-surface:#2a303b] data-[wipe-theme=dark]:[--wipe-accent:#7289da] data-[wipe-theme=dark]:[--wipe-ink:#10151e] data-[wipe-theme=dark]:[--wipe-bar:#252a34] data-[wipe-theme=dark]:[--wipe-tag:#c5d1ff] data-[wipe-theme=mint]:[--wipe-bg:#10151e] data-[wipe-theme=mint]:[--wipe-surface:#192330] data-[wipe-theme=mint]:[--wipe-accent:#40c486] data-[wipe-theme=mint]:[--wipe-ink:#0d141c] data-[wipe-theme=mint]:[--wipe-bar:#151e2a] data-[wipe-theme=mint]:[--wipe-tag:#8be8bb] data-[wipe-theme=coffee]:[--wipe-bg:#130f12] data-[wipe-theme=coffee]:[--wipe-surface:#251e21] data-[wipe-theme=coffee]:[--wipe-accent:#c7a589] data-[wipe-theme=coffee]:[--wipe-ink:#140f12] data-[wipe-theme=coffee]:[--wipe-bar:#1c1619] data-[wipe-theme=coffee]:[--wipe-tag:#e6ccb6]"
+                data-theme-wipe
+                data-wipe-theme="altus"
+                role="slider"
+                tabindex="0"
+                aria-label="Compare default WhatsApp theme with custom Altus theme"
+                aria-valuemin="12"
+                aria-valuemax="88"
+                aria-valuenow="48"
+              >
+                <div class="absolute inset-0 flex flex-col justify-between bg-[#111b21] p-4" aria-hidden="true">
+                  <div class="flex items-center justify-between text-[.6875rem] leading-none font-medium">
+                    <span class="text-[#8696a0]">WhatsApp Default</span>
+                    <span class="rounded bg-[#202c33] px-1.5 py-0.5 text-[.625rem] tracking-[.05em] text-[#8696a0] uppercase">Before</span>
+                  </div>
+                  <div class="space-y-2 text-xs leading-[1.45]">
+                    <div class="w-[62%] rounded-[0_9px_9px] bg-[#202c33] px-3 py-2 text-[#e9edef]">Ready for the release?</div>
+                    <div class="ml-auto w-[56%] rounded-[9px_0_9px_9px] bg-[#005c4b] px-3 py-2 text-right text-[#e9edef]">Pushing now <span class="ml-1 text-[.6875rem] text-[#8ed1c6]">✓✓</span></div>
+                  </div>
+                  <div class="flex items-center justify-between rounded-[7px] border border-[#ffffff10] bg-[#202c33] px-3 py-1.5 text-[.6875rem] text-[#8696a0]">
+                    <span>Type a message</span>
+                    <span class="size-2 rounded-full bg-[#00a884]"></span>
+                  </div>
+                </div>
+
+                <div class="absolute inset-0 flex flex-col justify-between bg-(--wipe-bg) p-4 transition-colors duration-250 [clip-path:inset(0_0_0_var(--wipe,48%))]" aria-hidden="true">
+                  <div class="flex items-center justify-between text-[.6875rem] leading-none font-medium">
+                    <span class="text-[#dcd8f5]"><span data-wipe-label>Altus</span> Theme</span>
+                    <span class="rounded bg-[#ffffff12] px-1.5 py-0.5 text-[.625rem] tracking-[.05em] text-(--wipe-tag) uppercase">Custom</span>
+                  </div>
+                  <div class="space-y-2 text-xs leading-[1.45]">
+                    <div class="w-[62%] rounded-[0_9px_9px] bg-(--wipe-surface) px-3 py-2 text-[#f0eeff] transition-colors duration-250">Ready for the release?</div>
+                    <div class="ml-auto w-[56%] rounded-[9px_0_9px_9px] bg-(--wipe-accent) px-3 py-2 text-right font-medium text-(--wipe-ink) transition-colors duration-250">Pushing now <span class="ml-1 text-[.6875rem] opacity-80">✓✓</span></div>
+                  </div>
+                  <div class="flex items-center justify-between rounded-[7px] border border-[#ffffff14] bg-(--wipe-bar) px-3 py-1.5 text-[.6875rem] text-[#a5a0c4] transition-colors duration-250">
+                    <span>Type a message</span>
+                    <span class="size-2 rounded-full bg-(--wipe-accent) transition-colors duration-250"></span>
+                  </div>
+                </div>
+
+                <div class="pointer-events-none absolute inset-y-0 left-(--wipe,48%) z-10 w-0.5 -translate-x-1/2 bg-(--wipe-accent) shadow-[0_0_16px_var(--wipe-accent)] transition-colors duration-250" aria-hidden="true">
+                  <span class="absolute top-1/2 left-1/2 grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white/85 bg-(--wipe-accent) text-(--wipe-ink) shadow-[0_4px_14px_#000a] transition-colors duration-250">
+                    <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4.5 2.5 8l3 3.5M10.5 4.5 13.5 8l-3 3.5" /></svg>
+                  </span>
+                </div>
+              </div>
+
+              <div class="relative z-10 flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label="Choose custom theme to compare">
+                {wipeThemes.map((theme, i) => (
+                  <button
+                    type="button"
+                    class="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[#ffffff18] bg-[#161333cc] px-3 py-1 text-xs leading-none font-medium text-[#b4b0cd] transition-colors duration-200 hover:border-[#8ebcff66] hover:text-white aria-pressed:border-[#8ebcff88] aria-pressed:bg-[#302b63aa] aria-pressed:text-white"
+                    data-wipe-pick={theme.id}
+                    data-wipe-name={theme.name}
+                    aria-pressed={i === 0 ? "true" : "false"}
+                  >
+                    <span class={"size-2 rounded-full " + theme.dot} aria-hidden="true"></span>
+                    <span>{theme.name}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </article>
         </div>
@@ -265,6 +331,50 @@ const platforms = [
     </footer>
 
     <script>
+      const themeWipe = document.querySelector<HTMLElement>("[data-theme-wipe]");
+      if (themeWipe) {
+        const wipePicks = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-wipe-pick]"));
+        const wipeLabel = themeWipe.querySelector<HTMLElement>("[data-wipe-label]");
+        let wipePct = 48;
+        let dragging = false;
+
+        function setWipe(pct: number) {
+          wipePct = Math.max(12, Math.min(88, pct));
+          themeWipe.style.setProperty("--wipe", `${wipePct.toFixed(1)}%`);
+          themeWipe.setAttribute("aria-valuenow", String(Math.round(wipePct)));
+        }
+
+        function updateFromClientX(clientX: number) {
+          const rect = themeWipe.getBoundingClientRect();
+          if (rect.width > 0) setWipe(((clientX - rect.left) / rect.width) * 100);
+        }
+
+        themeWipe.addEventListener("pointerdown", (event) => {
+          dragging = true;
+          themeWipe.setPointerCapture?.(event.pointerId);
+          updateFromClientX(event.clientX);
+        });
+        themeWipe.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "mouse" || dragging) updateFromClientX(event.clientX);
+        });
+        themeWipe.addEventListener("pointerup", () => { dragging = false; });
+        themeWipe.addEventListener("pointercancel", () => { dragging = false; });
+        themeWipe.addEventListener("keydown", (event) => {
+          if (event.key === "ArrowLeft") { event.preventDefault(); setWipe(wipePct - 5); }
+          else if (event.key === "ArrowRight") { event.preventDefault(); setWipe(wipePct + 5); }
+          else if (event.key === "Home") { event.preventDefault(); setWipe(12); }
+          else if (event.key === "End") { event.preventDefault(); setWipe(88); }
+        });
+
+        wipePicks.forEach((btn) => btn.addEventListener("click", () => {
+          const id = btn.dataset.wipePick ?? "altus";
+          themeWipe.dataset.wipeTheme = id;
+          if (wipeLabel) wipeLabel.textContent = btn.dataset.wipeName ?? "Altus";
+          wipePicks.forEach((candidate) => candidate.setAttribute("aria-pressed", String(candidate === btn)));
+        }));
+
+        setWipe(48);
+      }
       const userAgent = navigator.userAgent;
       const platformName = (navigator as Navigator & { userAgentData?: { platform: string } }).userAgentData?.platform || userAgent;
       const isMobile = /Android|iPhone|iPad|iPod/i.test(userAgent) || (/Mac/i.test(platformName) && navigator.maxTouchPoints > 1);
