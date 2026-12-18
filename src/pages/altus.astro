@@ -1,0 +1,506 @@
+---
+import "../styles/tailwind.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import Github from "../icons/Github.astro";
+
+const repository = "https://github.com/amanharwara/altus";
+const releases = `${repository}/releases/latest`;
+const pageWidth = "mx-auto w-[min(1160px,calc(100%_-_96px))] max-[1050px]:w-[calc(100%_-_64px)] max-[480px]:w-[calc(100%_-_40px)]";
+const heading = "text-[clamp(2.1rem,3.5vw,3.25rem)] font-medium leading-[1.15] tracking-[-.055em]";
+const eyebrow = "mb-6 text-[.8125rem] font-medium tracking-[.13em] leading-[1.65] uppercase max-[480px]:mb-[18px] max-[480px]:text-xs max-[480px]:leading-[1.65] max-[480px]:tracking-[.09em]";
+const button = "inline-flex items-center justify-center gap-2.5 rounded-[7px] border border-[#ffffff20] text-white font-medium leading-normal transition-[background-color,transform] duration-200 motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none";
+const disclosure = "group/disclosure border-b border-[#ffffff18] first:border-t";
+const summary = "flex cursor-pointer list-none items-center justify-between gap-5 leading-[1.65] after:text-xl after:leading-[1.65] after:font-normal after:text-[#9f98c5] after:content-['+'] group-open/disclosure:after:content-['−'] [&::-webkit-details-marker]:hidden";
+const installCommand = "mb-3.5 rounded-[5px] border border-[#ffffff12] bg-[#05031866] p-3 text-[.8125rem] leading-[1.65] whitespace-pre-wrap text-[#d5e2ff] [overflow-wrap:anywhere]";
+const bentoCard = "group/card flex flex-col justify-between overflow-hidden rounded-[14px] border border-[#ffffff16] bg-[radial-gradient(ellipse_at_0%_0%,#302b6360,transparent_68%),linear-gradient(#151230,#151230)] p-8 max-[1050px]:p-7 max-[480px]:p-5";
+const bentoCardSm = "group/card flex flex-col justify-between overflow-hidden rounded-[14px] border border-[#ffffff16] bg-[#151230] p-7 max-[1050px]:p-6 max-[480px]:p-5";
+const shotBleedLg = "relative -mx-8 -mb-8 mt-7 overflow-hidden border-t border-[#ffffff14] bg-[radial-gradient(ellipse_85%_65%_at_50%_0%,#443b8c52,transparent_75%),linear-gradient(#0b091e,#0b091e)] after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:z-20 after:h-16 after:bg-gradient-to-t after:from-[#0b091e] after:via-[#0b091e99] after:to-transparent max-[1050px]:-mx-7 max-[1050px]:-mb-7 max-[480px]:-mx-5 max-[480px]:-mb-5";
+const shotGridStage = "relative -mx-8 -mb-8 mt-7 flex items-center justify-center overflow-hidden border-t border-[#ffffff14] bg-[radial-gradient(ellipse_75%_75%_at_50%_20%,#0365db2c,transparent_70%),linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px),linear-gradient(#0b091e,#0b091e)] bg-[length:100%_100%,28px_28px,28px_28px,100%_100%] max-[1050px]:-mx-7 max-[1050px]:-mb-7 max-[480px]:-mx-5 max-[480px]:-mb-5";
+const shotGridStageSm = "relative -mx-7 -mb-7 mt-6 flex items-center justify-center overflow-hidden border-t border-[#ffffff14] bg-[radial-gradient(ellipse_75%_80%_at_50%_50%,#0365db30,transparent_70%),linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px),linear-gradient(#0b091e,#0b091e)] bg-[length:100%_100%,24px_24px,24px_24px,100%_100%] max-[1050px]:-mx-6 max-[1050px]:-mb-6 max-[480px]:-mx-5 max-[480px]:-mb-5";
+const wipeThemes = [
+  { id: "altus", name: "Altus", dot: "bg-[#0365db]" },
+  { id: "dark", name: "Dark", dot: "bg-[#7289da]" },
+  { id: "mint", name: "Mint", dot: "bg-[#40c486]" },
+  { id: "coffee", name: "Coffee", dot: "bg-[#c7a589]" },
+  { id: "custom", name: "Custom", dot: "bg-[conic-gradient(#3a88d6,#9d8df7,#40c486,#c7a589,#3a88d6)]" },
+];
+const platforms = [
+  { name: "Windows", symbol: "windows", requirement: "Windows 10 or newer", format: ".exe installer", downloadLabel: "Get .exe on GitHub", note: "Download the .exe file and follow the setup wizard." },
+  { name: "macOS", symbol: "apple", requirement: "macOS 13 or newer", format: ".dmg · Intel & Apple silicon", downloadLabel: "Get .dmg on GitHub", note: "Choose the regular .dmg for Intel, or the -arm64.dmg for Apple silicon." },
+  { name: "Linux", symbol: "linux", requirement: "Linux desktop", format: ".AppImage", downloadLabel: "Get AppImage on GitHub", note: "Download the AppImage, make it executable, and open it." },
+];
+---
+
+<!doctype html>
+<html lang="en" class="scroll-smooth scroll-pt-8 bg-[#0f0c29] scheme-dark motion-reduce:scroll-auto">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Altus is a free, open-source desktop client for WhatsApp Web with multiple accounts, custom themes, custom scripts, and native notifications. Available for Windows, macOS, and Linux." />
+    <meta name="theme-color" content="#0f0c29" />
+    <meta property="og:title" content="Altus — Desktop client for WhatsApp" />
+    <meta property="og:description" content="A free, open-source WhatsApp client with multiple accounts, custom themes, and custom scripts. Available for Windows, macOS, and Linux." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/png" href="/assets/altus/icon.png" />
+    <title>Altus — Desktop client for WhatsApp</title>
+  </head>
+  <body class="m-0 bg-[radial-gradient(ellipse_70%_24%_at_85%_7%,#302b6370,transparent),linear-gradient(#0f0c29,#0f0c29)] font-[family-name:Inter,sans-serif] text-base leading-[1.65] text-[#f6f5ff] antialiased selection:bg-[#627bd8] selection:text-white [&_:is(a,button,summary)]:[-webkit-tap-highlight-color:transparent] [&_:is(a,button,summary):focus-visible]:outline-2 [&_:is(a,button,summary):focus-visible]:outline-offset-[6px] [&_:is(a,button,summary):focus-visible]:outline-[#8ebcff] motion-reduce:[&_*]:transition-none">
+    <a class="absolute -top-[100px] left-5 z-10 bg-white px-5 py-3 text-[#0f0c29] focus:top-3" href="#main">Skip to content</a>
+    <header class={pageWidth + " flex min-h-28 items-center justify-between gap-6 border-b border-[#ffffff12] max-[800px]:min-h-[88px]"}>
+      <a class="inline-flex items-center gap-3 text-[1.6rem] font-semibold leading-none tracking-[-.06em] max-[480px]:gap-[9px] max-[480px]:text-[1.4rem]" href="/altus" aria-label="Altus home">
+        <img src="/assets/altus/icon.png" width="40" height="40" class="object-contain max-[480px]:size-[34px]" alt="" />
+        <span>Altus</span>
+      </a>
+      <nav class="flex items-center gap-8 text-sm leading-[1.65] font-medium max-[1050px]:gap-5 max-[800px]:gap-[22px] max-[480px]:gap-4" aria-label="Main navigation">
+        <a class="text-[#bdbbd4] transition-colors duration-200 hover:text-white max-[800px]:hidden" href="#features">Features</a>
+        <a class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 text-[#bdbbd4] transition-colors duration-200 hover:text-white" href={repository} aria-label="Altus on GitHub"><Github className="w-5 h-5 shrink-0" /><span class="max-[480px]:hidden">GitHub</span></a>
+        <a class={button + " min-h-11 bg-[#ffffff08] px-[19px] py-2.5 text-sm hover:bg-[#302b63] max-[480px]:px-3.5 max-[480px]:py-[9px]"} href="#download">Download</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class={pageWidth + " grid grid-cols-[1.6fr_1fr] items-end gap-12 pt-24 pb-16 min-[1600px]:pt-30 max-[1050px]:grid-cols-[1.3fr_1fr] max-[1050px]:gap-8 max-[800px]:grid-cols-1 max-[800px]:gap-7 max-[800px]:pt-16 max-[800px]:pb-11 max-[480px]:pt-12"} aria-labelledby="hero-title">
+        <div>
+          <p class={eyebrow + " text-[#a49bd7]"}>Free and open source</p>
+          <h1 id="hero-title" class="text-[clamp(3.3rem,5.8vw,5.25rem)] font-medium leading-[1.08] tracking-[-.065em] max-[1050px]:text-[4rem] max-[800px]:text-[clamp(2.75rem,8.5vw,4.5rem)]">WhatsApp for<br /><span class="text-[#8cafff]">your desktop.</span></h1>
+        </div>
+        <div class="pb-[5px]">
+          <p class="mb-[26px] text-[1.0625rem] leading-[1.8] text-[#c0bed7] max-[800px]:max-w-[420px] max-[480px]:text-base">Altus is a desktop client for WhatsApp Web with multiple accounts, custom themes, and custom scripts.</p>
+          <a class={button + " bg-[#0365db] hover:bg-[#0c6de5] px-6 py-[15px] text-[.9375rem]"} href="#download">
+            <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5" /></svg>
+            Download Altus
+          </a>
+          <p class="mt-[17px] text-[.8125rem] text-[#a5a1be] max-[800px]:mt-3.5">Windows 10+, macOS 13+, and Linux · GPL-3.0</p>
+        </div>
+      </section>
+
+      <section class={pageWidth + " relative before:pointer-events-none before:absolute before:top-[15%] before:left-[8%] before:-z-10 before:h-3/4 before:w-[85%] before:bg-[#4939a132] before:blur-[80px] before:content-['']"} aria-label="Altus screenshot">
+        <figure class="m-0">
+          <div class="overflow-hidden rounded-[9px] border border-[#6b69a166] bg-[#16142b] shadow-[0_32px_80px_#05031850]">
+            <img class="block h-auto w-full" src="/assets/altus/chat.webp" width="1360" height="820" alt="Altus desktop window with the Altus WhatsApp theme, showing an account tab, chat list, and open conversation. Chat details are anonymized." loading="eager" fetchpriority="high" />
+          </div>
+          <figcaption class="mt-4 text-center text-[.8125rem] text-[#9993b1] max-[480px]:mx-auto max-[480px]:max-w-[260px] max-[480px]:text-xs max-[480px]:leading-[1.65]">Altus with the built-in Altus theme. Chat details are anonymized.</figcaption>
+        </figure>
+      </section>
+
+      <section class={pageWidth + " pt-28 max-[800px]:pt-20"} id="features" aria-labelledby="features-title">
+        <div class="mb-12 max-w-[580px] max-[800px]:mb-9">
+          <p class={eyebrow + " text-[#a49bd7]"}>Features</p>
+          <h2 id="features-title" class={heading}>Desktop <span class="text-[#a6a0d3]">features</span></h2>
+          <p class="mt-5 text-[#b4b0cd]">Multiple accounts, custom themes, JavaScript scripts, shortcuts, and desktop controls built around WhatsApp Web.</p>
+        </div>
+
+        <div class="grid grid-cols-[1.28fr_1fr] gap-5 max-[920px]:grid-cols-1">
+          <article class={bentoCard}>
+            <div>
+              <span class="inline-flex size-10 items-center justify-center rounded-lg border border-[#82aaff30] bg-[#0365db1c] text-[#8ebcff]" aria-hidden="true">
+                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2.5" /><path d="M3 10.5h18M7 6V4h8v2M7 8.25h3.5m3.5 0h1.5" /></svg>
+              </span>
+              <h3 class="mt-5 text-[1.375rem] font-medium leading-snug tracking-[-.03em]">Multiple accounts &amp; per-tab controls</h3>
+              <p class="mt-2.5 max-w-[480px] text-[.9375rem] leading-[1.7] text-[#b4b0cd]">Keep personal and work accounts open in separate tabs. Give each tab its own theme, color, notification settings, audio, spellcheck, and media permissions.</p>
+            </div>
+            <div class={shotBleedLg + " h-[320px] pt-5 pl-5 max-[480px]:h-[230px] max-[480px]:pt-3.5 max-[480px]:pl-3.5"}>
+              <img class="block h-full w-full rounded-tl-[10px] border-t border-l border-[#8ebcff33] object-cover object-top-left shadow-[-10px_-8px_36px_#0365db1e] transition-transform duration-300 motion-safe:group-hover/card:-translate-y-1" src="/assets/altus/features/accounts.webp" width="886" height="530" alt="Altus tab bar and Edit tab dialog showing per-tab theme, notifications, microphone and camera, sound, spellcheck, and custom tab color controls." loading="lazy" />
+            </div>
+          </article>
+
+          <article class={bentoCard} id="customize">
+            <div>
+              <span class="inline-flex size-10 items-center justify-center rounded-lg border border-[#a49bd740] bg-[#725ce024] text-[#c5bcff]" aria-hidden="true">
+                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 0 0 18V3Z" fill="currentColor" stroke="none" /></svg>
+              </span>
+              <h3 class="mt-5 text-[1.375rem] font-medium leading-snug tracking-[-.03em]">Custom themes &amp; CSS</h3>
+              <p class="mt-2.5 text-[.9375rem] leading-[1.7] text-[#b4b0cd]">Choose a built-in preset, customize background, text, and accent colors, or write custom CSS for WhatsApp Web.</p>
+            </div>
+            <div class={shotGridStage + " min-h-[320px] flex-col gap-3 px-6 py-4 max-[480px]:min-h-0 max-[480px]:px-4 max-[480px]:py-5"}>
+              <div
+                class="relative z-10 h-[234px] w-full max-w-[396px] cursor-ew-resize touch-none overflow-hidden rounded-[12px] border border-[#ffffff22] shadow-[0_24px_48px_#000a,0_0_36px_#0365db1e] select-none [--wipe-bg:#14112e] [--wipe-surface:#231f47] [--wipe-accent:#0365db] [--wipe-ink:#ffffff] [--wipe-bar:#191538] [--wipe-tag:#9ec5ff] data-[wipe-theme=dark]:[--wipe-bg:#1f232a] data-[wipe-theme=dark]:[--wipe-surface:#2a303b] data-[wipe-theme=dark]:[--wipe-accent:#7289da] data-[wipe-theme=dark]:[--wipe-ink:#10151e] data-[wipe-theme=dark]:[--wipe-bar:#252a34] data-[wipe-theme=dark]:[--wipe-tag:#c5d1ff] data-[wipe-theme=mint]:[--wipe-bg:#10151e] data-[wipe-theme=mint]:[--wipe-surface:#192330] data-[wipe-theme=mint]:[--wipe-accent:#40c486] data-[wipe-theme=mint]:[--wipe-ink:#0d141c] data-[wipe-theme=mint]:[--wipe-bar:#151e2a] data-[wipe-theme=mint]:[--wipe-tag:#8be8bb] data-[wipe-theme=coffee]:[--wipe-bg:#130f12] data-[wipe-theme=coffee]:[--wipe-surface:#251e21] data-[wipe-theme=coffee]:[--wipe-accent:#c7a589] data-[wipe-theme=coffee]:[--wipe-ink:#140f12] data-[wipe-theme=coffee]:[--wipe-bar:#1c1619] data-[wipe-theme=coffee]:[--wipe-tag:#e6ccb6]"
+                data-theme-wipe
+                data-wipe-theme="altus"
+                role="slider"
+                tabindex="0"
+                aria-label="Compare default WhatsApp theme with custom Altus theme"
+                aria-valuemin="12"
+                aria-valuemax="88"
+                aria-valuenow="48"
+              >
+                <div class="absolute inset-0 flex flex-col justify-between bg-[#111b21] p-4" aria-hidden="true">
+                  <div class="flex items-center justify-between text-[.6875rem] leading-none font-medium">
+                    <span class="text-[#8696a0]">WhatsApp Default</span>
+                    <span class="rounded bg-[#202c33] px-1.5 py-0.5 text-[.625rem] tracking-[.05em] text-[#8696a0] uppercase">Before</span>
+                  </div>
+                  <div class="space-y-2 text-xs leading-[1.45]">
+                    <div class="w-[62%] rounded-[0_9px_9px] bg-[#202c33] px-3 py-2 text-[#e9edef]">Ready for the release?</div>
+                    <div class="ml-auto w-[56%] rounded-[9px_0_9px_9px] bg-[#005c4b] px-3 py-2 text-right text-[#e9edef]">Pushing now <span class="ml-1 text-[.6875rem] text-[#8ed1c6]">✓✓</span></div>
+                  </div>
+                  <div class="flex items-center justify-between rounded-[7px] border border-[#ffffff10] bg-[#202c33] px-3 py-1.5 text-[.6875rem] text-[#8696a0]">
+                    <span>Type a message</span>
+                    <span class="size-2 rounded-full bg-[#00a884]"></span>
+                  </div>
+                </div>
+
+                <div class="absolute inset-0 flex flex-col justify-between bg-(--wipe-bg) p-4 transition-colors duration-250 [clip-path:inset(0_0_0_var(--wipe,48%))]" aria-hidden="true">
+                  <div class="flex items-center justify-between text-[.6875rem] leading-none font-medium">
+                    <span class="text-[#dcd8f5]"><span data-wipe-label>Altus</span> Theme</span>
+                    <span class="rounded bg-[#ffffff12] px-1.5 py-0.5 text-[.625rem] tracking-[.05em] text-(--wipe-tag) uppercase">Custom</span>
+                  </div>
+                  <div class="space-y-2 text-xs leading-[1.45]">
+                    <div class="w-[62%] rounded-[0_9px_9px] bg-(--wipe-surface) px-3 py-2 text-[#f0eeff] transition-colors duration-250">Ready for the release?</div>
+                    <div class="ml-auto w-[56%] rounded-[9px_0_9px_9px] bg-(--wipe-accent) px-3 py-2 text-right font-medium text-(--wipe-ink) transition-colors duration-250">Pushing now <span class="ml-1 text-[.6875rem] opacity-80">✓✓</span></div>
+                  </div>
+                  <div class="flex items-center justify-between rounded-[7px] border border-[#ffffff14] bg-(--wipe-bar) px-3 py-1.5 text-[.6875rem] text-[#a5a0c4] transition-colors duration-250">
+                    <span>Type a message</span>
+                    <span class="size-2 rounded-full bg-(--wipe-accent) transition-colors duration-250"></span>
+                  </div>
+                </div>
+
+                <div class="pointer-events-none absolute inset-y-0 left-(--wipe,48%) z-10 w-0.5 -translate-x-1/2 bg-(--wipe-accent) shadow-[0_0_16px_var(--wipe-accent)] transition-colors duration-250" aria-hidden="true">
+                  <span class="absolute top-1/2 left-1/2 grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white/85 bg-(--wipe-accent) text-(--wipe-ink) shadow-[0_4px_14px_#000a] transition-colors duration-250">
+                    <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4.5 2.5 8l3 3.5M10.5 4.5 13.5 8l-3 3.5" /></svg>
+                  </span>
+                </div>
+              </div>
+
+              <div
+                class="relative z-10 hidden h-[234px] w-full max-w-[396px] flex-col overflow-hidden rounded-[12px] border border-[#ffffff22] bg-[#14112e] p-2.5 shadow-[0_24px_48px_#000a,0_0_36px_#0365db1e]"
+                data-custom-panel
+              >
+                <div
+                  class="relative h-[74px] shrink-0 cursor-ew-resize touch-none overflow-hidden rounded-[8px] border border-[#ffffff1a] select-none"
+                  data-mini-wipe
+                  role="slider"
+                  tabindex="0"
+                  aria-label="Preview custom theme against default WhatsApp"
+                  aria-valuemin="12"
+                  aria-valuemax="88"
+                  aria-valuenow="50"
+                >
+                  <div class="absolute inset-0 flex flex-col justify-center gap-1.5 bg-[#111b21] px-3 py-2 text-[.6875rem] leading-[1.3]" aria-hidden="true">
+                    <div class="w-[66%] truncate rounded-[0_8px_8px] bg-[#202c33] px-2.5 py-1 text-[#e9edef]">Ready for the release?</div>
+                    <div class="ml-auto w-[58%] truncate rounded-[8px_0_8px_8px] bg-[#005c4b] px-2.5 py-1 text-right text-[#e9edef]">Pushing now <span class="ml-0.5 text-[.625rem] text-[#8ed1c6]">✓✓</span></div>
+                  </div>
+                  <div class="absolute inset-0 flex flex-col justify-center gap-1.5 bg-[#161233] px-3 py-2 text-[.6875rem] leading-[1.3] [clip-path:inset(0_0_0_var(--mini-wipe,50%))]" aria-hidden="true">
+                    <div class="w-[66%] truncate rounded-[0_8px_8px] bg-[#26204d] px-2.5 py-1 text-[#f2f0ff]">Ready for the release?</div>
+                    <div class="ml-auto w-[58%] truncate rounded-[8px_0_8px_8px] bg-[#7c5cff] px-2.5 py-1 text-right font-medium text-white">Pushing now <span class="ml-0.5 text-[.625rem] opacity-80">✓✓</span></div>
+                  </div>
+                  <div class="pointer-events-none absolute inset-y-0 left-(--mini-wipe,50%) z-10 w-0.5 -translate-x-1/2 bg-[#9d85ff] shadow-[0_0_12px_#7c5cff]" aria-hidden="true">
+                    <span class="absolute top-1/2 left-1/2 grid size-5 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/85 bg-[#7c5cff] text-white shadow-[0_2px_8px_#000a]">
+                      <svg class="size-2.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4.5 2.5 8l3 3.5M10.5 4.5 13.5 8l-3 3.5" /></svg>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="mt-2 grid w-full shrink-0 grid-cols-2 rounded-[7px] border border-[#ffffff14] bg-[#0b091e] p-0.5 text-[.6875rem] font-medium" role="group" aria-label="Custom theme options">
+                  <button type="button" class="cursor-pointer rounded-[5px] py-1 text-center text-[#a9a3c7] transition-colors duration-150 hover:text-white aria-pressed:bg-[#0365db] aria-pressed:text-white" data-custom-mode="colors" aria-pressed="true">Choose Colors</button>
+                  <button type="button" class="cursor-pointer rounded-[5px] py-1 text-center text-[#a9a3c7] transition-colors duration-150 hover:text-white aria-pressed:bg-[#0365db] aria-pressed:text-white" data-custom-mode="css" aria-pressed="false">Use CSS</button>
+                </div>
+
+                <div class="mt-2 flex flex-1 flex-col justify-center divide-y divide-[#ffffff10] overflow-hidden rounded-[8px] border border-[#ffffff14] bg-[#0d0a22]" data-custom-pane="colors" aria-hidden="true">
+                  <div class="flex flex-1 items-center justify-between gap-3 px-3 text-xs">
+                    <span class="text-[#c5c0dc]">Background</span>
+                    <span class="flex items-center gap-2 font-mono text-[.75rem] text-[#e7e5ff]"><span>#161233</span><span class="size-3.5 rounded-[4px] border border-[#ffffff33] bg-[#161233]"></span></span>
+                  </div>
+                  <div class="flex flex-1 items-center justify-between gap-3 px-3 text-xs">
+                    <span class="text-[#c5c0dc]">Foreground</span>
+                    <span class="flex items-center gap-2 font-mono text-[.75rem] text-[#e7e5ff]"><span>#f2f0ff</span><span class="size-3.5 rounded-[4px] border border-[#ffffff33] bg-[#f2f0ff]"></span></span>
+                  </div>
+                  <div class="flex flex-1 items-center justify-between gap-3 px-3 text-xs">
+                    <span class="text-[#c5c0dc]">Accent</span>
+                    <span class="flex items-center gap-2 font-mono text-[.75rem] text-[#e7e5ff]"><span>#7c5cff</span><span class="size-3.5 rounded-[4px] border border-[#ffffff33] bg-[#7c5cff]"></span></span>
+                  </div>
+                </div>
+
+                <pre class="mt-2 hidden flex-1 overflow-hidden rounded-[8px] border border-[#ffffff14] bg-[#0b091e] px-3 py-1.5 font-mono text-[.6875rem] leading-[1.38] text-[#c7d9ff]" data-custom-pane="css" aria-hidden="true"><code><span class="text-[#c6a7ff]">:root</span> &#123;
+  <span class="text-[#9dcdff]">--bg</span>: <span class="text-[#99e7d9]">#161233</span>;
+  <span class="text-[#9dcdff]">--fg</span>: <span class="text-[#99e7d9]">#f2f0ff</span>;
+  <span class="text-[#9dcdff]">--accent</span>: <span class="text-[#99e7d9]">#7c5cff</span>;
+&#125;</code></pre>
+              </div>
+
+              <div class="relative z-10 flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label="Choose custom theme to compare">
+                {wipeThemes.map((theme, i) => (
+                  <button
+                    type="button"
+                    class="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[#ffffff18] bg-[#161333cc] px-3 py-1 text-xs leading-none font-medium text-[#b4b0cd] transition-colors duration-200 hover:border-[#8ebcff66] hover:text-white aria-pressed:border-[#8ebcff88] aria-pressed:bg-[#302b63aa] aria-pressed:text-white"
+                    data-wipe-pick={theme.id}
+                    data-wipe-name={theme.name}
+                    aria-pressed={i === 0 ? "true" : "false"}
+                  >
+                    <span class={"size-2 rounded-full " + theme.dot} aria-hidden="true"></span>
+                    <span>{theme.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="mt-5 grid grid-cols-2 gap-5 max-[920px]:grid-cols-1">
+          <article class={bentoCard} id="scripts">
+            <div>
+              <span class="inline-flex size-10 items-center justify-center rounded-lg border border-[#82aaff30] bg-[#0365db1c] text-[#8ebcff]" aria-hidden="true">
+                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12" /></svg>
+              </span>
+              <h3 class="mt-5 text-[1.375rem] font-medium leading-snug tracking-[-.03em]">Custom scripts</h3>
+              <p class="mt-2.5 text-[.9375rem] leading-[1.7] text-[#b4b0cd]">Write and manage JavaScript that runs inside your WhatsApp tabs—automatically on load, when ready, or manually with per-tab overrides.</p>
+            </div>
+            <div class={shotGridStage + " h-[290px] px-6 py-5 max-[480px]:h-auto max-[480px]:px-4 max-[480px]:py-5"}>
+              <img class="relative z-10 block h-auto max-h-[248px] w-auto max-w-full rounded-[8px] border border-[#ffffff24] shadow-[0_24px_48px_#000a,0_0_36px_#0365db1e] transition-transform duration-300 motion-safe:group-hover/card:-translate-y-1" src="/assets/altus/features/scripts.webp" width="508" height="286" alt="Altus Scripts Manager listing custom scripts with enable toggles, manual run buttons, edit, and delete controls." loading="lazy" />
+            </div>
+          </article>
+
+          <article class={bentoCard}>
+            <div>
+              <span class="inline-flex size-10 items-center justify-center rounded-lg border border-[#82aaff30] bg-[#0365db1c] text-[#8ebcff]" aria-hidden="true">
+                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5.5" width="20" height="13" rx="2.5" /><path d="M6 9.5h1m3 0h1m3 0h1m3 0h1M6 13h1m3 0h1m3 0h1m3 0h1M8 16h8" /></svg>
+              </span>
+              <h3 class="mt-5 text-[1.375rem] font-medium leading-snug tracking-[-.03em]">Customizable shortcuts</h3>
+              <p class="mt-2.5 text-[.9375rem] leading-[1.7] text-[#b4b0cd]">Remap shortcuts for switching tabs, opening tools, and choosing which key sends a message or adds a new line.</p>
+            </div>
+            <div class={shotGridStage + " h-[290px] px-6 py-5 max-[480px]:h-auto max-[480px]:px-4 max-[480px]:py-5"}>
+              <img class="relative z-10 block h-auto max-h-[248px] w-auto max-w-full rounded-[8px] border border-[#ffffff24] shadow-[0_24px_48px_#000a,0_0_36px_#0365db1e] transition-transform duration-300 motion-safe:group-hover/card:-translate-y-1" src="/assets/altus/features/shortcuts.webp" width="604" height="420" alt="Altus Keyboard Shortcuts settings showing customizable shortcuts for sending messages, inserting new lines, settings, theme manager, and scripts manager." loading="lazy" />
+            </div>
+          </article>
+        </div>
+
+        <div class="mt-5 grid grid-cols-3 gap-5 max-[920px]:grid-cols-1">
+          <article class={bentoCardSm}>
+            <div>
+              <span class="inline-flex size-10 items-center justify-center rounded-lg border border-[#ffffff18] bg-[#ffffff06] text-[#8ebcff]" aria-hidden="true">
+                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17.5h14l-2.2-3.7V9.5a4.8 4.8 0 0 0-9.6 0v4.3L5 17.5ZM9.8 20.5a2.2 2.2 0 0 0 4.4 0M12 3.5V2.5" /></svg>
+              </span>
+              <h3 class="mt-5 text-[1.125rem] font-medium leading-snug tracking-[-.025em]">Native notifications</h3>
+              <p class="mt-2 text-[.9375rem] leading-[1.7] text-[#aba6c4]">Receive desktop alerts with unread badges. Click any notification to open that conversation.</p>
+            </div>
+            <div class={shotGridStageSm + " h-[184px] px-5 py-4 max-[480px]:h-[172px]"} aria-hidden="true">
+              <div class="relative z-10 w-full max-w-[300px]">
+                <div class="mx-3 -mb-2.5 h-6 rounded-t-[10px] border border-b-0 border-[#ffffff14] bg-[#161233cc] transition-transform duration-300 motion-safe:group-hover/card:-translate-y-0.5"></div>
+                <div class="relative rounded-[11px] border border-[#ffffff22] bg-[#1b173cf0] p-3.5 shadow-[0_20px_40px_#000a,0_0_30px_#0365db1a] backdrop-blur-md transition-transform duration-300 motion-safe:group-hover/card:-translate-y-1">
+                  <div class="flex items-center gap-2 text-[.6875rem] leading-none text-[#a9a3c7]">
+                    <img src="/assets/altus/icon.png" width="16" height="16" class="size-4 rounded-[4px] object-contain" alt="" />
+                    <span class="font-medium text-[#d8d4f2]">Altus</span>
+                    <span class="ml-auto text-[#8c86a9]">now</span>
+                  </div>
+                  <div class="mt-2.5 flex items-center gap-2.5">
+                    <span class="grid size-8 shrink-0 place-items-center rounded-full bg-[#0365db] text-xs font-semibold text-white">A</span>
+                    <div class="min-w-0 flex-1">
+                      <span class="block text-[.8125rem] leading-[1.35] font-medium text-[#f5f4ff]">Alex</span>
+                      <span class="mt-0.5 block truncate text-xs leading-[1.4] text-[#b4b0cd]">Sent the updated files</span>
+                    </div>
+                    <span class="grid size-5 shrink-0 place-items-center rounded-full bg-[#302b63] text-[.6875rem] font-medium text-[#acc6ff]">3</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class={bentoCardSm}>
+            <div>
+              <span class="inline-flex size-10 items-center justify-center rounded-lg border border-[#ffffff18] bg-[#ffffff06] text-[#8ebcff]" aria-hidden="true">
+                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13.5" rx="2.5" /><path d="M8.5 20.5h7M12 17.5v3M8.5 10.5 12 14l3.5-3.5M12 7.5V14" /></svg>
+              </span>
+              <h3 class="mt-5 text-[1.125rem] font-medium leading-snug tracking-[-.025em]">System tray &amp; startup</h3>
+              <p class="mt-2 text-[.9375rem] leading-[1.7] text-[#aba6c4]">Minimize to the tray, start at login, remember window size and position, and open whatsapp:// links.</p>
+            </div>
+            <div class="relative -mx-7 -mb-7 mt-6 flex h-[184px] flex-col items-center justify-end overflow-hidden border-t border-[#ffffff14] bg-[radial-gradient(ellipse_75%_80%_at_50%_60%,#0365db2c,transparent_70%),linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px),linear-gradient(#0b091e,#0b091e)] bg-[length:100%_100%,24px_24px,24px_24px,100%_100%] max-[1050px]:-mx-6 max-[1050px]:-mb-6 max-[480px]:-mx-5 max-[480px]:-mb-5 max-[480px]:h-[172px]" aria-hidden="true">
+              <div class="relative z-10 flex w-full flex-col items-center pt-5">
+                <div class="mb-2 w-[152px] rounded-[9px] border border-[#ffffff24] bg-[#1b173cf5] p-1.5 text-xs leading-[1.35] text-[#cfcbe6] shadow-[0_18px_36px_#000a] transition-transform duration-300 motion-safe:group-hover/card:-translate-y-1">
+                  <div class="rounded-[5px] bg-[#0365db55] px-2.5 py-1 font-medium text-white">Maximize</div>
+                  <div class="px-2.5 py-1 text-[#bbb6d4]">Minimize to Tray</div>
+                  <div class="my-1 h-px bg-[#ffffff14]"></div>
+                  <div class="px-2.5 py-1 text-[#9f99ba]">Quit</div>
+                </div>
+                <div class="flex h-10 w-full items-center justify-center gap-3.5 border-t border-[#ffffff18] bg-[#13102ef0] px-6 text-xs text-[#9b95b8] [mask-image:linear-gradient(to_right,transparent,black_20%,black_80%,transparent)]">
+                  <svg class="size-3.5 text-[#6f698f]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7" /></svg>
+                  <svg class="size-3.5 text-[#7c769b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01" /></svg>
+                  <span class="relative inline-flex size-7 items-center justify-center rounded-[6px] bg-[#302b63a0] ring-1 ring-[#8ebcff66]">
+                    <img src="/assets/altus/icon.png" width="18" height="18" class="size-[18px] object-contain" alt="" />
+                    <span class="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-[#3a88d6] ring-2 ring-[#13102e]"></span>
+                  </span>
+                  <span class="font-mono text-[.75rem] text-[#c2bddb]">02:30</span>
+                  <svg class="size-3.5 text-[#6f698f]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="7" width="16" height="10" rx="2" /><path d="M21 10v4" /></svg>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class={bentoCardSm}>
+            <div>
+              <span class="inline-flex size-10 items-center justify-center rounded-lg border border-[#ffffff18] bg-[#ffffff06] text-[#8ebcff]" aria-hidden="true">
+                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16H9.5L5 20v-4A2.5 2.5 0 0 1 4.5 13.5v-7Z" /><path d="M12 7.5v5M9.5 10h5" /></svg>
+              </span>
+              <h3 class="mt-5 text-[1.125rem] font-medium leading-snug tracking-[-.025em]">Start chats by number</h3>
+              <p class="mt-2 text-[.9375rem] leading-[1.7] text-[#aba6c4]">Start a new WhatsApp chat directly from a phone number without saving it as a contact first.</p>
+            </div>
+            <div class={shotGridStageSm + " h-[184px] p-4 max-[480px]:h-[172px]"}>
+              <img class="relative z-10 block h-auto max-h-[146px] w-auto max-w-full rounded-[8px] border border-[#ffffff24] shadow-[0_18px_36px_#000a,0_0_28px_#0365db20] transition-transform duration-300 motion-safe:group-hover/card:-translate-y-1" src="/assets/altus/features/new-chat.webp" width="316" height="163" alt="Altus Start New Chat dialog with a phone number field and Start chat button." loading="lazy" />
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class={pageWidth + " py-30 max-[800px]:py-20"} id="download" aria-labelledby="download-title">
+        <div class="mx-auto mb-12 max-w-[690px] text-center">
+          <p class={eyebrow + " text-[#a49bd7]"}>Windows, macOS, and Linux</p>
+          <h2 id="download-title" class={heading}>Download <span class="text-[#a6a0d3]">Altus</span></h2>
+          <p class="mt-[22px] text-[#b4b0cd]">Open the latest GitHub release and choose the file for your operating system.</p>
+        </div>
+        <div class="grid grid-cols-3 gap-5 max-[800px]:mx-auto max-[800px]:max-w-[500px] max-[800px]:grid-cols-1 max-[800px]:gap-3.5">
+          {platforms.map((platform) => (
+            <article class="group/platform relative flex min-w-0 flex-col rounded-[10px] border border-[#ffffff18] bg-[#ffffff02] p-[30px] data-[detected=true]:border-[#3a88d6] data-[detected=true]:bg-[#0365db0c] max-[1050px]:p-6 max-[800px]:grid max-[800px]:grid-cols-[40px_1fr] max-[800px]:gap-x-[18px]" data-platform={platform.symbol}>
+              <p data-detected-label class="absolute top-[30px] right-6 text-[.8125rem] text-[#9ebdff] max-[1050px]:top-6 max-[800px]:static max-[800px]:col-span-full max-[800px]:row-start-3 max-[800px]:mt-2.5" hidden>Detected OS</p>
+              <svg class="mb-[26px] size-8 shrink-0 text-[#a4b9ee] max-[800px]:row-span-2 max-[800px]:mt-1 max-[800px]:mb-0" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+                {platform.symbol === "windows" && <path d="m2 6 12-1.6v11H2V6Zm14-1.9L30 2v13.4H16V4.1ZM2 17h12v10.6L2 26V17Zm14 0h14v13l-14-2.1V17Z" />}
+                {platform.symbol === "apple" && <path d="M21 1c.4 3-1.8 6.4-4.6 6.3C16 4.5 18.5 1.3 21 1Zm5.7 22c-.9 2-1.4 2.8-2.6 4.5-1.5 2-3.5 4.5-6 3.5-2.2-.9-3.7-.9-6 0-2.5 1-4.4-1.2-5.9-3.3C1.9 21.6 1 13.5 4.5 9.8c2.5-2.6 6-2.4 8.1-1.4 1.3.6 2.3.6 3.8 0 2.8-1.2 6.2-1.2 8.6 1.5-7 3.7-5.8 10.6 1.7 13.1Z" />}
+                {platform.symbol === "linux" && <><path d="M16 2c-5 0-6 5-6 9 0 4-4 7-4 11 0 5 5 7 10 7s10-2 10-7c0-4-4-7-4-11 0-4-1-9-6-9Zm0 13c3 0 5 4 5 7s-2 4-5 4-5-1-5-4 2-7 5-7Z" /><circle cx="13" cy="10" r="1.5" fill="#0f0c29" /><circle cx="19" cy="10" r="1.5" fill="#0f0c29" /><path d="m12 13 4 3 4-3-4-2-4 2ZM4 25l8 3-1 3-10-2 3-4Zm24 0-8 3 1 3 10-2-3-4Z" /></>}
+              </svg>
+              <h3 class="text-[1.375rem] font-medium tracking-[-.03em]">{platform.name}</h3>
+              <p class="mt-[5px] min-h-[2.9rem] text-sm leading-[1.65] text-[#a9a3c4] max-[800px]:col-start-2 max-[800px]:min-h-0">{platform.requirement}</p>
+              <a class={button + " mt-[26px] w-full bg-[#302b63] hover:bg-[#0c6de5] px-2.5 py-3 text-sm group-data-[detected=true]/platform:bg-[#0365db] group-data-[detected=true]/platform:hover:bg-[#0c6de5] max-[800px]:col-span-full"} href={releases} aria-label={`${platform.downloadLabel} for ${platform.name}`}>{platform.downloadLabel}</a>
+              <span class="mt-2.5 block text-center text-xs leading-[1.65] text-[#9f98b9] max-[800px]:col-span-full">{platform.format}</span>
+              <p class="mt-6 mb-5 text-sm leading-[1.65] text-[#b2acc9] max-[800px]:col-span-full max-[800px]:mt-4">{platform.note}</p>
+              <details class={disclosure + " mt-auto [&_p]:pb-3.5 [&_p]:text-sm [&_p]:leading-[1.65] [&_p]:text-[#b4adcb] max-[800px]:col-span-full"}>
+                <summary class={summary + " min-h-11 py-2.5 text-sm"}>Installation steps</summary>
+                {platform.symbol === "windows" && <p>Run the installer and follow the setup wizard. Altus is unsigned. If Windows shows a SmartScreen prompt, use “More info” and then “Run anyway” to continue.</p>}
+                {platform.symbol === "apple" && <>
+                  <p>Open the .dmg and drag Altus into Applications. On Apple silicon, run this command in Terminal if macOS says Altus is damaged:</p>
+                  <pre class={installCommand}><code>sudo xattr -d com.apple.quarantine /Applications/Altus.app</code></pre>
+                </>}
+                {platform.symbol === "linux" && <>
+                  <p>In the download folder, make the file executable:</p>
+                  <pre class={installCommand}><code>chmod +x ./Altus-*.AppImage</code></pre>
+                  <p>Then double-click the AppImage to open Altus.</p>
+                </>}
+              </details>
+            </article>
+          ))}
+        </div>
+        <p class="mt-7 text-center text-[.8125rem] leading-[1.9] text-[#9e97b9] [&_a]:text-[#b7caff] [&_a]:underline [&_a]:underline-offset-4 max-[480px]:text-left">Downloads are hosted on GitHub. Choose the file for your platform on the release page.<br /><a href={`${repository}#installation`}>Installation help</a><span aria-hidden="true"> · </span><a href={`${repository}/releases`}>All releases & release notes</a></p>
+      </section>
+    </main>
+
+    <footer class={pageWidth + " grid grid-cols-[1fr_auto] gap-7 border-t border-[#ffffff18] py-9 max-[800px]:grid-cols-1 max-[800px]:gap-6"}>
+      <div><a class="inline-flex items-center gap-[9px] text-xl font-semibold leading-none tracking-[-.06em]" href="/altus"><img src="/assets/altus/icon.png" width="30" height="30" alt="" /><span>Altus</span></a><p class="mt-2.5 text-[.8125rem] text-[#938bab]">Free and open source.</p></div>
+      <div class="flex flex-wrap items-start gap-6 text-[.8125rem] text-[#b9b3cd] [&_a:hover]:text-white max-[800px]:gap-x-6 max-[800px]:gap-y-3"><a href="/">Made by Aman Harwara</a><a href={repository}>Source code</a><a href={`${repository}/issues`}>Report an issue</a></div>
+      <p class="col-span-full text-xs leading-[1.65] text-[#958daa]">An independent client for WhatsApp Web. Not affiliated with WhatsApp or Meta.</p>
+    </footer>
+
+    <script>
+      const themeWipe = document.querySelector<HTMLElement>("[data-theme-wipe]");
+      if (themeWipe) {
+        const wipePicks = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-wipe-pick]"));
+        const wipeLabel = themeWipe.querySelector<HTMLElement>("[data-wipe-label]");
+        let wipePct = 48;
+        let dragging = false;
+
+        function setWipe(pct: number) {
+          wipePct = Math.max(12, Math.min(88, pct));
+          themeWipe.style.setProperty("--wipe", `${wipePct.toFixed(1)}%`);
+          themeWipe.setAttribute("aria-valuenow", String(Math.round(wipePct)));
+        }
+
+        function updateFromClientX(clientX: number) {
+          const rect = themeWipe.getBoundingClientRect();
+          if (rect.width > 0) setWipe(((clientX - rect.left) / rect.width) * 100);
+        }
+
+        themeWipe.addEventListener("pointerdown", (event) => {
+          dragging = true;
+          themeWipe.setPointerCapture?.(event.pointerId);
+          updateFromClientX(event.clientX);
+        });
+        themeWipe.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "mouse" || dragging) updateFromClientX(event.clientX);
+        });
+        themeWipe.addEventListener("pointerup", () => { dragging = false; });
+        themeWipe.addEventListener("pointercancel", () => { dragging = false; });
+        themeWipe.addEventListener("keydown", (event) => {
+          if (event.key === "ArrowLeft") { event.preventDefault(); setWipe(wipePct - 5); }
+          else if (event.key === "ArrowRight") { event.preventDefault(); setWipe(wipePct + 5); }
+          else if (event.key === "Home") { event.preventDefault(); setWipe(12); }
+          else if (event.key === "End") { event.preventDefault(); setWipe(88); }
+        });
+
+        const customPanel = document.querySelector<HTMLElement>("[data-custom-panel]");
+        const customModeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-custom-mode]"));
+        const customPanes = Array.from(document.querySelectorAll<HTMLElement>("[data-custom-pane]"));
+
+        function showCustomPanel(show: boolean) {
+          themeWipe.classList.toggle("hidden", show);
+          if (customPanel) {
+            customPanel.classList.toggle("hidden", !show);
+            customPanel.classList.toggle("flex", show);
+          }
+        }
+
+        customModeBtns.forEach((btn) => btn.addEventListener("click", () => {
+          const mode = btn.dataset.customMode ?? "colors";
+          customModeBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          customPanes.forEach((pane) => {
+            const active = pane.dataset.customPane === mode;
+            pane.classList.toggle("hidden", !active);
+            if (pane.dataset.customPane === "colors") pane.classList.toggle("flex", active);
+          });
+        }));
+
+        wipePicks.forEach((btn) => btn.addEventListener("click", () => {
+          const id = btn.dataset.wipePick ?? "altus";
+          wipePicks.forEach((candidate) => candidate.setAttribute("aria-pressed", String(candidate === btn)));
+          if (id === "custom") {
+            showCustomPanel(true);
+            return;
+          }
+          showCustomPanel(false);
+          themeWipe.dataset.wipeTheme = id;
+          if (wipeLabel) wipeLabel.textContent = btn.dataset.wipeName ?? "Altus";
+        }));
+
+        const miniWipe = document.querySelector<HTMLElement>("[data-mini-wipe]");
+        if (miniWipe) {
+          let miniPct = 50;
+          let miniDragging = false;
+          function setMiniWipe(pct: number) {
+            miniPct = Math.max(12, Math.min(88, pct));
+            miniWipe.style.setProperty("--mini-wipe", `${miniPct.toFixed(1)}%`);
+            miniWipe.setAttribute("aria-valuenow", String(Math.round(miniPct)));
+          }
+          function updateMini(clientX: number) {
+            const rect = miniWipe.getBoundingClientRect();
+            if (rect.width > 0) setMiniWipe(((clientX - rect.left) / rect.width) * 100);
+          }
+          miniWipe.addEventListener("pointerdown", (event) => {
+            miniDragging = true;
+            miniWipe.setPointerCapture?.(event.pointerId);
+            updateMini(event.clientX);
+          });
+          miniWipe.addEventListener("pointermove", (event) => {
+            if (event.pointerType === "mouse" || miniDragging) updateMini(event.clientX);
+          });
+          miniWipe.addEventListener("pointerup", () => { miniDragging = false; });
+          miniWipe.addEventListener("pointercancel", () => { miniDragging = false; });
+          miniWipe.addEventListener("keydown", (event) => {
+            if (event.key === "ArrowLeft") { event.preventDefault(); setMiniWipe(miniPct - 5); }
+            else if (event.key === "ArrowRight") { event.preventDefault(); setMiniWipe(miniPct + 5); }
+            else if (event.key === "Home") { event.preventDefault(); setMiniWipe(12); }
+            else if (event.key === "End") { event.preventDefault(); setMiniWipe(88); }
+          });
+          setMiniWipe(50);
+        }
+
+        setWipe(48);
+      }
+      const userAgent = navigator.userAgent;
+      const platformName = (navigator as Navigator & { userAgentData?: { platform: string } }).userAgentData?.platform || userAgent;
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(userAgent) || (/Mac/i.test(platformName) && navigator.maxTouchPoints > 1);
+      const detectedPlatform = isMobile ? null : /Win/i.test(platformName) ? "windows" : /Mac/i.test(platformName) ? "apple" : /Linux/i.test(platformName) ? "linux" : null;
+      const platformCard = detectedPlatform ? document.querySelector<HTMLElement>(`[data-platform="${detectedPlatform}"]`) : null;
+      if (platformCard) {
+        platformCard.dataset.detected = "true";
+        const label = platformCard.querySelector<HTMLElement>("[data-detected-label]");
+        if (label) label.hidden = false;
+      }
+    </script>
+</body>
+</html>
