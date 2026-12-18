@@ -1,9 +1,14 @@
 ---
+import { Image } from "astro:assets";
 import "../styles/tailwind.css";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
-import "@fontsource/inter/600.css";
 import Github from "../icons/Github.astro";
+import chatImg from "../assets/altus/chat.webp";
+import accountsImg from "../assets/altus/features/accounts.webp";
+import scriptsImg from "../assets/altus/features/scripts.webp";
+import shortcutsImg from "../assets/altus/features/shortcuts.webp";
+import newChatImg from "../assets/altus/features/new-chat.webp";
 
 const repository = "https://github.com/amanharwara/altus";
 const releases = `${repository}/releases/latest`;
@@ -43,14 +48,14 @@ const platforms = [
     <meta property="og:title" content="Altus — Desktop client for WhatsApp" />
     <meta property="og:description" content="A free, open-source WhatsApp client with multiple accounts, custom themes, and custom scripts. Available for Windows, macOS, and Linux." />
     <meta property="og:type" content="website" />
-    <link rel="icon" type="image/png" href="/assets/altus/icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/assets/altus/icon.svg" />
     <title>Altus — Desktop client for WhatsApp</title>
   </head>
   <body class="m-0 bg-[radial-gradient(ellipse_70%_24%_at_85%_7%,#302b6370,transparent),linear-gradient(#0f0c29,#0f0c29)] font-[family-name:Inter,sans-serif] text-base leading-[1.65] text-[#f6f5ff] antialiased selection:bg-[#627bd8] selection:text-white [&_:is(a,button,summary)]:[-webkit-tap-highlight-color:transparent] [&_:is(a,button,summary):focus-visible]:outline-2 [&_:is(a,button,summary):focus-visible]:outline-offset-[6px] [&_:is(a,button,summary):focus-visible]:outline-[#8ebcff] motion-reduce:[&_*]:transition-none">
     <a class="absolute -top-[100px] left-5 z-10 bg-white px-5 py-3 text-[#0f0c29] focus:top-3" href="#main">Skip to content</a>
     <header class={pageWidth + " flex min-h-28 items-center justify-between gap-6 border-b border-[#ffffff12] max-[800px]:min-h-[88px]"}>
-      <a class="inline-flex items-center gap-3 text-[1.6rem] font-semibold leading-none tracking-[-.06em] max-[480px]:gap-[9px] max-[480px]:text-[1.4rem]" href="/altus" aria-label="Altus home">
-        <img src="/assets/altus/icon.png" width="40" height="40" class="object-contain max-[480px]:size-[34px]" alt="" />
+      <a class="inline-flex items-center gap-3 text-[1.6rem] font-medium leading-none tracking-[-.06em] max-[480px]:gap-[9px] max-[480px]:text-[1.4rem]" href="/altus" aria-label="Altus home">
+        <img src="/assets/altus/icon.svg" width="40" height="40" class="object-contain max-[480px]:size-[34px]" alt="" decoding="async" />
         <span>Altus</span>
       </a>
       <nav class="flex items-center gap-8 text-sm leading-[1.65] font-medium max-[1050px]:gap-5 max-[800px]:gap-[22px] max-[480px]:gap-4" aria-label="Main navigation">
@@ -79,7 +84,7 @@ const platforms = [
       <section class={pageWidth + " relative before:pointer-events-none before:absolute before:top-[15%] before:left-[8%] before:-z-10 before:h-3/4 before:w-[85%] before:bg-[#4939a132] before:blur-[80px] before:content-['']"} aria-label="Altus screenshot">
         <figure class="m-0">
           <div class="overflow-hidden rounded-[9px] border border-[#6b69a166] bg-[#16142b] shadow-[0_32px_80px_#05031850]">
-            <img class="block h-auto w-full" src="/assets/altus/chat.webp" width="1360" height="820" alt="Altus desktop window with the Altus WhatsApp theme, showing an account tab, chat list, and open conversation. Chat details are anonymized." loading="eager" fetchpriority="high" />
+            <Image class="block h-auto w-full" src={chatImg} widths={[480, 760, 1024, 1360]} sizes="(max-width: 480px) calc(100vw - 40px), (max-width: 1050px) calc(100vw - 64px), min(1160px, calc(100vw - 96px))" format="webp" quality={80} alt="Altus desktop window with the Altus WhatsApp theme, showing an account tab, chat list, and open conversation. Chat details are anonymized." loading="eager" fetchpriority="high" decoding="sync" />
           </div>
           <figcaption class="mt-4 text-center text-[.8125rem] text-[#9993b1] max-[480px]:mx-auto max-[480px]:max-w-[260px] max-[480px]:text-xs max-[480px]:leading-[1.65]">Altus with the built-in Altus theme. Chat details are anonymized.</figcaption>
         </figure>
@@ -102,7 +107,7 @@ const platforms = [
               <p class="mt-2.5 max-w-[480px] text-[.9375rem] leading-[1.7] text-[#b4b0cd]">Keep personal and work accounts open in separate tabs. Give each tab its own theme, color, notification settings, audio, spellcheck, and media permissions.</p>
             </div>
             <div class={shotBleedLg + " h-[320px] pt-5 pl-5 max-[480px]:h-[230px] max-[480px]:pt-3.5 max-[480px]:pl-3.5"}>
-              <img class="block h-full w-full rounded-tl-[10px] border-t border-l border-[#8ebcff33] object-cover object-top-left shadow-[-10px_-8px_36px_#0365db1e] transition-transform duration-300 motion-safe:group-hover/card:-translate-y-1" src="/assets/altus/features/accounts.webp" width="886" height="530" alt="Altus tab bar and Edit tab dialog showing per-tab theme, notifications, microphone and camera, sound, spellcheck, and custom tab color controls." loading="lazy" />
+              <Image class="block h-full w-full rounded-tl-[10px] border-t border-l border-[#8ebcff33] object-cover object-top-left shadow-[-10px_-8px_36px_#0365db1e] transition-transform duration-300 motion-safe:group-hover/card:-translate-y-1" src={accountsImg} widths={[480, 680, 886]} sizes="(max-width: 480px) calc(100vw - 54px), (max-width: 920px) calc(100vw - 84px), 640px" format="webp" quality={80} alt="Altus tab bar and Edit tab dialog showing per-tab theme, notifications, microphone and camera, sound, spellcheck, and custom tab color controls." loading="lazy" fetchpriority="low" decoding="async" />
             </div>
           </article>
 
@@ -247,7 +252,7 @@ const platforms = [
               <p class="mt-2.5 text-[.9375rem] leading-[1.7] text-[#b4b0cd]">Write and manage JavaScript that runs inside your WhatsApp tabs—automatically on load, when ready, or manually with per-tab overrides.</p>
             </div>
             <div class={shotGridStage + " h-[290px] px-6 py-5 max-[480px]:h-auto max-[480px]:px-4 max-[480px]:py-5"}>
-              <img class="relative z-10 block h-auto max-h-[248px] w-auto max-w-full rounded-[8px] border border-[#ffffff24] shadow-[0_24px_48px_#000a,0_0_36px_#0365db1e] transition-transform duration-300 motion-safe:group-hover/card:-translate-y-1" src="/assets/altus/features/scripts.webp" width="508" height="286" alt="Altus Scripts Manager listing custom scripts with enable toggles, manual run buttons, edit, and delete controls." loading="lazy" />
+              <Image class="relative z-10 block h-auto max-h-[248px] w-auto max-w-full rounded-[8px] border border-[#ffffff24] shadow-[0_24px_48px_#000a,0_0_36px_#0365db1e] transition-transform duration-300 motion-safe:group-hover/card:-translate-y-1" src={scriptsImg} widths={[360, 508]} sizes="(max-width: 480px) calc(100vw - 72px), 440px" format="webp" quality={80} alt="Altus Scripts Manager listing custom scripts with enable toggles, manual run buttons, edit, and delete controls." loading="lazy" fetchpriority="low" decoding="async" />
             </div>
           </article>
 
@@ -260,7 +265,7 @@ const platforms = [
               <p class="mt-2.5 text-[.9375rem] leading-[1.7] text-[#b4b0cd]">Remap shortcuts for switching tabs, opening tools, and choosing which key sends a message or adds a new line.</p>
             </div>
             <div class={shotGridStage + " h-[290px] px-6 py-5 max-[480px]:h-auto max-[480px]:px-4 max-[480px]:py-5"}>
-              <img class="relative z-10 block h-auto max-h-[248px] w-auto max-w-full rounded-[8px] border border-[#ffffff24] shadow-[0_24px_48px_#000a,0_0_36px_#0365db1e] transition-transform duration-300 motion-safe:group-hover/card:-translate-y-1" src="/assets/altus/features/shortcuts.webp" width="604" height="420" alt="Altus Keyboard Shortcuts settings showing customizable shortcuts for sending messages, inserting new lines, settings, theme manager, and scripts manager." loading="lazy" />
+              <Image class="relative z-10 block h-auto max-h-[248px] w-auto max-w-full rounded-[8px] border border-[#ffffff24] shadow-[0_24px_48px_#000a,0_0_36px_#0365db1e] transition-transform duration-300 motion-safe:group-hover/card:-translate-y-1" src={shortcutsImg} widths={[360, 604]} sizes="(max-width: 480px) calc(100vw - 72px), 360px" format="webp" quality={80} alt="Altus Keyboard Shortcuts settings showing customizable shortcuts for sending messages, inserting new lines, settings, theme manager, and scripts manager." loading="lazy" fetchpriority="low" decoding="async" />
             </div>
           </article>
         </div>
@@ -279,12 +284,12 @@ const platforms = [
                 <div class="mx-3 -mb-2.5 h-6 rounded-t-[10px] border border-b-0 border-[#ffffff14] bg-[#161233cc] transition-transform duration-300 motion-safe:group-hover/card:-translate-y-0.5"></div>
                 <div class="relative rounded-[11px] border border-[#ffffff22] bg-[#1b173cf0] p-3.5 shadow-[0_20px_40px_#000a,0_0_30px_#0365db1a] backdrop-blur-md transition-transform duration-300 motion-safe:group-hover/card:-translate-y-1">
                   <div class="flex items-center gap-2 text-[.6875rem] leading-none text-[#a9a3c7]">
-                    <img src="/assets/altus/icon.png" width="16" height="16" class="size-4 rounded-[4px] object-contain" alt="" />
+                    <img src="/assets/altus/icon.svg" width="16" height="16" class="size-4 rounded-[4px] object-contain" alt="" loading="lazy" decoding="async" />
                     <span class="font-medium text-[#d8d4f2]">Altus</span>
                     <span class="ml-auto text-[#8c86a9]">now</span>
                   </div>
                   <div class="mt-2.5 flex items-center gap-2.5">
-                    <span class="grid size-8 shrink-0 place-items-center rounded-full bg-[#0365db] text-xs font-semibold text-white">A</span>
+                    <span class="grid size-8 shrink-0 place-items-center rounded-full bg-[#0365db] text-xs font-medium text-white">A</span>
                     <div class="min-w-0 flex-1">
                       <span class="block text-[.8125rem] leading-[1.35] font-medium text-[#f5f4ff]">Alex</span>
                       <span class="mt-0.5 block truncate text-xs leading-[1.4] text-[#b4b0cd]">Sent the updated files</span>
@@ -316,7 +321,7 @@ const platforms = [
                   <svg class="size-3.5 text-[#6f698f]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7" /></svg>
                   <svg class="size-3.5 text-[#7c769b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01" /></svg>
                   <span class="relative inline-flex size-7 items-center justify-center rounded-[6px] bg-[#302b63a0] ring-1 ring-[#8ebcff66]">
-                    <img src="/assets/altus/icon.png" width="18" height="18" class="size-[18px] object-contain" alt="" />
+                    <img src="/assets/altus/icon.svg" width="18" height="18" class="size-[18px] object-contain" alt="" loading="lazy" decoding="async" />
                     <span class="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-[#3a88d6] ring-2 ring-[#13102e]"></span>
                   </span>
                   <span class="font-mono text-[.75rem] text-[#c2bddb]">02:30</span>
@@ -335,7 +340,7 @@ const platforms = [
               <p class="mt-2 text-[.9375rem] leading-[1.7] text-[#aba6c4]">Start a new WhatsApp chat directly from a phone number without saving it as a contact first.</p>
             </div>
             <div class={shotGridStageSm + " h-[184px] p-4 max-[480px]:h-[172px]"}>
-              <img class="relative z-10 block h-auto max-h-[146px] w-auto max-w-full rounded-[8px] border border-[#ffffff24] shadow-[0_18px_36px_#000a,0_0_28px_#0365db20] transition-transform duration-300 motion-safe:group-hover/card:-translate-y-1" src="/assets/altus/features/new-chat.webp" width="316" height="163" alt="Altus Start New Chat dialog with a phone number field and Start chat button." loading="lazy" />
+              <Image class="relative z-10 block h-auto max-h-[146px] w-auto max-w-full rounded-[8px] border border-[#ffffff24] shadow-[0_18px_36px_#000a,0_0_28px_#0365db20] transition-transform duration-300 motion-safe:group-hover/card:-translate-y-1" src={newChatImg} widths={[316]} sizes="283px" format="webp" quality={80} alt="Altus Start New Chat dialog with a phone number field and Start chat button." loading="lazy" fetchpriority="low" decoding="async" />
             </div>
           </article>
         </div>
@@ -382,7 +387,7 @@ const platforms = [
     </main>
 
     <footer class={pageWidth + " grid grid-cols-[1fr_auto] gap-7 border-t border-[#ffffff18] py-9 max-[800px]:grid-cols-1 max-[800px]:gap-6"}>
-      <div><a class="inline-flex items-center gap-[9px] text-xl font-semibold leading-none tracking-[-.06em]" href="/altus"><img src="/assets/altus/icon.png" width="30" height="30" alt="" /><span>Altus</span></a><p class="mt-2.5 text-[.8125rem] text-[#938bab]">Free and open source.</p></div>
+      <div><a class="inline-flex items-center gap-[9px] text-xl font-medium leading-none tracking-[-.06em]" href="/altus"><img src="/assets/altus/icon.svg" width="30" height="30" alt="" loading="lazy" decoding="async" /><span>Altus</span></a><p class="mt-2.5 text-[.8125rem] text-[#938bab]">Free and open source.</p></div>
       <div class="flex flex-wrap items-start gap-6 text-[.8125rem] text-[#b9b3cd] [&_a:hover]:text-white max-[800px]:gap-x-6 max-[800px]:gap-y-3"><a href="/">Made by Aman Harwara</a><a href={repository}>Source code</a><a href={`${repository}/issues`}>Report an issue</a></div>
       <p class="col-span-full text-xs leading-[1.65] text-[#958daa]">An independent client for WhatsApp Web. Not affiliated with WhatsApp or Meta.</p>
     </footer>
