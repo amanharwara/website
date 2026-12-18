@@ -24,6 +24,7 @@ const wipeThemes = [
   { id: "dark", name: "Dark", dot: "bg-[#7289da]" },
   { id: "mint", name: "Mint", dot: "bg-[#40c486]" },
   { id: "coffee", name: "Coffee", dot: "bg-[#c7a589]" },
+  { id: "custom", name: "Custom", dot: "bg-[conic-gradient(#3a88d6,#9d8df7,#40c486,#c7a589,#3a88d6)]" },
 ];
 const platforms = [
   { name: "Windows", symbol: "windows", requirement: "Windows 10 or newer", format: ".exe installer", downloadLabel: "Get .exe on GitHub", note: "Download the .exe file and follow the setup wizard." },
@@ -113,9 +114,9 @@ const platforms = [
               <h3 class="mt-5 text-[1.375rem] font-medium leading-snug tracking-[-.03em]">Custom themes &amp; CSS</h3>
               <p class="mt-2.5 text-[.9375rem] leading-[1.7] text-[#b4b0cd]">Choose a built-in preset, customize background, text, and accent colors, or write custom CSS for WhatsApp Web.</p>
             </div>
-            <div class={shotGridStage + " h-[320px] flex-col gap-3.5 px-6 py-5 max-[480px]:h-auto max-[480px]:px-4 max-[480px]:py-5"}>
+            <div class={shotGridStage + " min-h-[320px] flex-col gap-3 px-6 py-4 max-[480px]:min-h-0 max-[480px]:px-4 max-[480px]:py-5"}>
               <div
-                class="relative z-10 h-[212px] w-full max-w-[396px] cursor-ew-resize touch-none overflow-hidden rounded-[12px] border border-[#ffffff22] shadow-[0_24px_48px_#000a,0_0_36px_#0365db1e] select-none [--wipe-bg:#14112e] [--wipe-surface:#231f47] [--wipe-accent:#0365db] [--wipe-ink:#ffffff] [--wipe-bar:#191538] [--wipe-tag:#9ec5ff] data-[wipe-theme=dark]:[--wipe-bg:#1f232a] data-[wipe-theme=dark]:[--wipe-surface:#2a303b] data-[wipe-theme=dark]:[--wipe-accent:#7289da] data-[wipe-theme=dark]:[--wipe-ink:#10151e] data-[wipe-theme=dark]:[--wipe-bar:#252a34] data-[wipe-theme=dark]:[--wipe-tag:#c5d1ff] data-[wipe-theme=mint]:[--wipe-bg:#10151e] data-[wipe-theme=mint]:[--wipe-surface:#192330] data-[wipe-theme=mint]:[--wipe-accent:#40c486] data-[wipe-theme=mint]:[--wipe-ink:#0d141c] data-[wipe-theme=mint]:[--wipe-bar:#151e2a] data-[wipe-theme=mint]:[--wipe-tag:#8be8bb] data-[wipe-theme=coffee]:[--wipe-bg:#130f12] data-[wipe-theme=coffee]:[--wipe-surface:#251e21] data-[wipe-theme=coffee]:[--wipe-accent:#c7a589] data-[wipe-theme=coffee]:[--wipe-ink:#140f12] data-[wipe-theme=coffee]:[--wipe-bar:#1c1619] data-[wipe-theme=coffee]:[--wipe-tag:#e6ccb6]"
+                class="relative z-10 h-[234px] w-full max-w-[396px] cursor-ew-resize touch-none overflow-hidden rounded-[12px] border border-[#ffffff22] shadow-[0_24px_48px_#000a,0_0_36px_#0365db1e] select-none [--wipe-bg:#14112e] [--wipe-surface:#231f47] [--wipe-accent:#0365db] [--wipe-ink:#ffffff] [--wipe-bar:#191538] [--wipe-tag:#9ec5ff] data-[wipe-theme=dark]:[--wipe-bg:#1f232a] data-[wipe-theme=dark]:[--wipe-surface:#2a303b] data-[wipe-theme=dark]:[--wipe-accent:#7289da] data-[wipe-theme=dark]:[--wipe-ink:#10151e] data-[wipe-theme=dark]:[--wipe-bar:#252a34] data-[wipe-theme=dark]:[--wipe-tag:#c5d1ff] data-[wipe-theme=mint]:[--wipe-bg:#10151e] data-[wipe-theme=mint]:[--wipe-surface:#192330] data-[wipe-theme=mint]:[--wipe-accent:#40c486] data-[wipe-theme=mint]:[--wipe-ink:#0d141c] data-[wipe-theme=mint]:[--wipe-bar:#151e2a] data-[wipe-theme=mint]:[--wipe-tag:#8be8bb] data-[wipe-theme=coffee]:[--wipe-bg:#130f12] data-[wipe-theme=coffee]:[--wipe-surface:#251e21] data-[wipe-theme=coffee]:[--wipe-accent:#c7a589] data-[wipe-theme=coffee]:[--wipe-ink:#140f12] data-[wipe-theme=coffee]:[--wipe-bar:#1c1619] data-[wipe-theme=coffee]:[--wipe-tag:#e6ccb6]"
                 data-theme-wipe
                 data-wipe-theme="altus"
                 role="slider"
@@ -160,6 +161,62 @@ const platforms = [
                     <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4.5 2.5 8l3 3.5M10.5 4.5 13.5 8l-3 3.5" /></svg>
                   </span>
                 </div>
+              </div>
+
+              <div
+                class="relative z-10 hidden h-[234px] w-full max-w-[396px] flex-col overflow-hidden rounded-[12px] border border-[#ffffff22] bg-[#14112e] p-2.5 shadow-[0_24px_48px_#000a,0_0_36px_#0365db1e]"
+                data-custom-panel
+              >
+                <div
+                  class="relative h-[74px] shrink-0 cursor-ew-resize touch-none overflow-hidden rounded-[8px] border border-[#ffffff1a] select-none"
+                  data-mini-wipe
+                  role="slider"
+                  tabindex="0"
+                  aria-label="Preview custom theme against default WhatsApp"
+                  aria-valuemin="12"
+                  aria-valuemax="88"
+                  aria-valuenow="50"
+                >
+                  <div class="absolute inset-0 flex flex-col justify-center gap-1.5 bg-[#111b21] px-3 py-2 text-[.6875rem] leading-[1.3]" aria-hidden="true">
+                    <div class="w-[66%] truncate rounded-[0_8px_8px] bg-[#202c33] px-2.5 py-1 text-[#e9edef]">Ready for the release?</div>
+                    <div class="ml-auto w-[58%] truncate rounded-[8px_0_8px_8px] bg-[#005c4b] px-2.5 py-1 text-right text-[#e9edef]">Pushing now <span class="ml-0.5 text-[.625rem] text-[#8ed1c6]">✓✓</span></div>
+                  </div>
+                  <div class="absolute inset-0 flex flex-col justify-center gap-1.5 bg-[#161233] px-3 py-2 text-[.6875rem] leading-[1.3] [clip-path:inset(0_0_0_var(--mini-wipe,50%))]" aria-hidden="true">
+                    <div class="w-[66%] truncate rounded-[0_8px_8px] bg-[#26204d] px-2.5 py-1 text-[#f2f0ff]">Ready for the release?</div>
+                    <div class="ml-auto w-[58%] truncate rounded-[8px_0_8px_8px] bg-[#7c5cff] px-2.5 py-1 text-right font-medium text-white">Pushing now <span class="ml-0.5 text-[.625rem] opacity-80">✓✓</span></div>
+                  </div>
+                  <div class="pointer-events-none absolute inset-y-0 left-(--mini-wipe,50%) z-10 w-0.5 -translate-x-1/2 bg-[#9d85ff] shadow-[0_0_12px_#7c5cff]" aria-hidden="true">
+                    <span class="absolute top-1/2 left-1/2 grid size-5 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/85 bg-[#7c5cff] text-white shadow-[0_2px_8px_#000a]">
+                      <svg class="size-2.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4.5 2.5 8l3 3.5M10.5 4.5 13.5 8l-3 3.5" /></svg>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="mt-2 grid w-full shrink-0 grid-cols-2 rounded-[7px] border border-[#ffffff14] bg-[#0b091e] p-0.5 text-[.6875rem] font-medium" role="group" aria-label="Custom theme options">
+                  <button type="button" class="cursor-pointer rounded-[5px] py-1 text-center text-[#a9a3c7] transition-colors duration-150 hover:text-white aria-pressed:bg-[#0365db] aria-pressed:text-white" data-custom-mode="colors" aria-pressed="true">Choose Colors</button>
+                  <button type="button" class="cursor-pointer rounded-[5px] py-1 text-center text-[#a9a3c7] transition-colors duration-150 hover:text-white aria-pressed:bg-[#0365db] aria-pressed:text-white" data-custom-mode="css" aria-pressed="false">Use CSS</button>
+                </div>
+
+                <div class="mt-2 flex flex-1 flex-col justify-center divide-y divide-[#ffffff10] overflow-hidden rounded-[8px] border border-[#ffffff14] bg-[#0d0a22]" data-custom-pane="colors" aria-hidden="true">
+                  <div class="flex flex-1 items-center justify-between gap-3 px-3 text-xs">
+                    <span class="text-[#c5c0dc]">Background</span>
+                    <span class="flex items-center gap-2 font-mono text-[.75rem] text-[#e7e5ff]"><span>#161233</span><span class="size-3.5 rounded-[4px] border border-[#ffffff33] bg-[#161233]"></span></span>
+                  </div>
+                  <div class="flex flex-1 items-center justify-between gap-3 px-3 text-xs">
+                    <span class="text-[#c5c0dc]">Foreground</span>
+                    <span class="flex items-center gap-2 font-mono text-[.75rem] text-[#e7e5ff]"><span>#f2f0ff</span><span class="size-3.5 rounded-[4px] border border-[#ffffff33] bg-[#f2f0ff]"></span></span>
+                  </div>
+                  <div class="flex flex-1 items-center justify-between gap-3 px-3 text-xs">
+                    <span class="text-[#c5c0dc]">Accent</span>
+                    <span class="flex items-center gap-2 font-mono text-[.75rem] text-[#e7e5ff]"><span>#7c5cff</span><span class="size-3.5 rounded-[4px] border border-[#ffffff33] bg-[#7c5cff]"></span></span>
+                  </div>
+                </div>
+
+                <pre class="mt-2 hidden flex-1 overflow-hidden rounded-[8px] border border-[#ffffff14] bg-[#0b091e] px-3 py-1.5 font-mono text-[.6875rem] leading-[1.38] text-[#c7d9ff]" data-custom-pane="css" aria-hidden="true"><code><span class="text-[#c6a7ff]">:root</span> &#123;
+  <span class="text-[#9dcdff]">--bg</span>: <span class="text-[#99e7d9]">#161233</span>;
+  <span class="text-[#9dcdff]">--fg</span>: <span class="text-[#99e7d9]">#f2f0ff</span>;
+  <span class="text-[#9dcdff]">--accent</span>: <span class="text-[#99e7d9]">#7c5cff</span>;
+&#125;</code></pre>
               </div>
 
               <div class="relative z-10 flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label="Choose custom theme to compare">
@@ -366,12 +423,71 @@ const platforms = [
           else if (event.key === "End") { event.preventDefault(); setWipe(88); }
         });
 
+        const customPanel = document.querySelector<HTMLElement>("[data-custom-panel]");
+        const customModeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-custom-mode]"));
+        const customPanes = Array.from(document.querySelectorAll<HTMLElement>("[data-custom-pane]"));
+
+        function showCustomPanel(show: boolean) {
+          themeWipe.classList.toggle("hidden", show);
+          if (customPanel) {
+            customPanel.classList.toggle("hidden", !show);
+            customPanel.classList.toggle("flex", show);
+          }
+        }
+
+        customModeBtns.forEach((btn) => btn.addEventListener("click", () => {
+          const mode = btn.dataset.customMode ?? "colors";
+          customModeBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          customPanes.forEach((pane) => {
+            const active = pane.dataset.customPane === mode;
+            pane.classList.toggle("hidden", !active);
+            if (pane.dataset.customPane === "colors") pane.classList.toggle("flex", active);
+          });
+        }));
+
         wipePicks.forEach((btn) => btn.addEventListener("click", () => {
           const id = btn.dataset.wipePick ?? "altus";
+          wipePicks.forEach((candidate) => candidate.setAttribute("aria-pressed", String(candidate === btn)));
+          if (id === "custom") {
+            showCustomPanel(true);
+            return;
+          }
+          showCustomPanel(false);
           themeWipe.dataset.wipeTheme = id;
           if (wipeLabel) wipeLabel.textContent = btn.dataset.wipeName ?? "Altus";
-          wipePicks.forEach((candidate) => candidate.setAttribute("aria-pressed", String(candidate === btn)));
         }));
+
+        const miniWipe = document.querySelector<HTMLElement>("[data-mini-wipe]");
+        if (miniWipe) {
+          let miniPct = 50;
+          let miniDragging = false;
+          function setMiniWipe(pct: number) {
+            miniPct = Math.max(12, Math.min(88, pct));
+            miniWipe.style.setProperty("--mini-wipe", `${miniPct.toFixed(1)}%`);
+            miniWipe.setAttribute("aria-valuenow", String(Math.round(miniPct)));
+          }
+          function updateMini(clientX: number) {
+            const rect = miniWipe.getBoundingClientRect();
+            if (rect.width > 0) setMiniWipe(((clientX - rect.left) / rect.width) * 100);
+          }
+          miniWipe.addEventListener("pointerdown", (event) => {
+            miniDragging = true;
+            miniWipe.setPointerCapture?.(event.pointerId);
+            updateMini(event.clientX);
+          });
+          miniWipe.addEventListener("pointermove", (event) => {
+            if (event.pointerType === "mouse" || miniDragging) updateMini(event.clientX);
+          });
+          miniWipe.addEventListener("pointerup", () => { miniDragging = false; });
+          miniWipe.addEventListener("pointercancel", () => { miniDragging = false; });
+          miniWipe.addEventListener("keydown", (event) => {
+            if (event.key === "ArrowLeft") { event.preventDefault(); setMiniWipe(miniPct - 5); }
+            else if (event.key === "ArrowRight") { event.preventDefault(); setMiniWipe(miniPct + 5); }
+            else if (event.key === "Home") { event.preventDefault(); setMiniWipe(12); }
+            else if (event.key === "End") { event.preventDefault(); setMiniWipe(88); }
+          });
+          setMiniWipe(50);
+        }
 
         setWipe(48);
       }
