@@ -567,12 +567,12 @@ const { title, genre } = entry.data;
   }
 
   .cd-stage[data-open="true"] .cd-lid {
-    transform: rotateY(-128deg);
+    transform: rotateY(-150deg);
   }
 
-  /* Outside CdFlow (e.g. album detail page), show a natural 3D open V-angle inside its column */
+  /* Outside CdFlow (e.g. album detail page), keep the tray straight while fitting the ~90% open spread cleanly */
   .cd-stage[data-open="true"] .cd-body {
-    transform: translateX(30%) rotateY(-16deg) rotateX(4deg) scale(0.66);
+    transform: translateX(34%) scale(0.64);
   }
 
   .cd-stage[data-open="true"] .cd-outer-rim {
