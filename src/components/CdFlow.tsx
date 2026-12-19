@@ -115,16 +115,16 @@ export default function CdFlow(props: CdFlowProps) {
     const hoverLift = new Float32Array(cases.length);
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    let compact = window.innerWidth < 640;
+    let compact = window.innerWidth < 1024;
 
     const resize = () => {
       if (!stageRef) return;
       const w = Math.max(1, stageRef.clientWidth);
       const h = Math.max(1, stageRef.clientHeight);
-      compact = w < 640;
+      compact = window.innerWidth < 1024;
       camera.aspect = w / h;
       // Pull camera slightly further back on narrow mobile viewports so the full case fits
-      camera.position.z = compact ? 4.25 : 3.65;
+      camera.position.z = w < 640 ? 4.25 : 3.65;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
     };
@@ -393,29 +393,80 @@ export default function CdFlow(props: CdFlowProps) {
           </div>
         }
       >
-        <div
-          ref={stageRef}
-          tabIndex={0}
-          role="region"
-          aria-label={`Music releases carousel, currently showing ${activeAlbum()?.title ?? ""}`}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              toggleOpen();
-            }
-          }}
-          class="relative h-[320px] w-full select-none touch-pan-y focus:outline-none sm:h-[370px] lg:h-[410px]"
-          style={{
-            cursor: hoveredIndex() !== null ? "pointer" : "grab",
-          }}
-        >
-          <canvas ref={canvasRef} class="block h-full w-full" />
+        <div class="relative">
+          <div
+            ref={stageRef}
+            tabIndex={0}
+            role="region"
+            aria-label={`Music releases carousel, currently showing ${activeAlbum()?.title ?? ""}`}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                toggleOpen();
+              }
+            }}
+            class="relative h-[320px] w-full select-none touch-pan-y focus:outline-none sm:h-[370px] lg:h-[410px]"
+            style={{
+              cursor: hoveredIndex() !== null ? "pointer" : "grab",
+            }}
+          >
+            <canvas ref={canvasRef} class="block h-full w-full" />
+          </div>
+
+          {/* Single-column tracklist shown on the right when the CD case is opened */}
+          <Show when={open() && activeAlbum()}>
+            {(album) => (
+              <div
+                onWheel={(e) => e.stopPropagation()}
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={(e) => e.stopPropagation()}
+                class="mt-6 lg:absolute lg:top-1/2 lg:right-0 lg:mt-0 lg:w-[42%] lg:-translate-y-1/2 lg:pl-4"
+              >
+                <ol
+                  class="max-h-[350px] overflow-y-auto pr-2"
+                  style={{
+                    "scrollbar-width": "thin",
+                    "scrollbar-color": "rgba(255,255,255,0.2) transparent",
+                  }}
+                >
+                  <For each={album().tracklist}>
+                    {(track, i) => (
+                      <li class="flex items-baseline justify-between gap-3 border-b border-white/[0.08] py-2 text-sm">
+                        <a
+                          href={track.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="truncate text-zinc-200 transition-colors hover:text-pink-300"
+                        >
+                          <span class="mr-2.5 font-mono text-xs text-zinc-500">
+                            {String(i() + 1).padStart(2, "0")}
+                          </span>
+                          {track.name}
+                        </a>
+                        <span class="shrink-0 font-mono text-xs text-zinc-500">
+                          {track.length}
+                        </span>
+                      </li>
+                    )}
+                  </For>
+                </ol>
+                <div class="mt-4">
+                  <a
+                    href={`/music/${album().id}`}
+                    class="text-sm font-medium text-pink-400 transition-colors hover:text-pink-300"
+                  >
+                    Full release →
+                  </a>
+                </div>
+              </div>
+            )}
+          </Show>
         </div>
 
-        {/* Minimal caption when closed; interactive tracklist reveals when the CD case is opened */}
+        {/* Minimal caption: name, genre, and date */}
         <Show when={activeAlbum()}>
           {(album) => (
-            <div class="mx-auto mt-4 max-w-2xl text-center">
+            <div class="mt-4 text-center">
               <a
                 href={`/music/${album().id}`}
                 class="inline-block text-2xl font-semibold text-white transition-colors hover:text-pink-300 sm:text-3xl"
@@ -428,48 +479,6 @@ export default function CdFlow(props: CdFlowProps) {
               <div class="mt-0.5 text-sm text-zinc-400">
                 {formatDate(album().date)}
               </div>
-
-              <Show when={open()}>
-                <div class="mt-7 border-t border-white/10 pt-6 text-left">
-                  <Show when={album().description.length > 0}>
-                    <p class="mb-5 text-sm leading-relaxed text-zinc-300">
-                      {album().description}
-                    </p>
-                  </Show>
-
-                  <ol class="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-                    <For each={album().tracklist}>
-                      {(track, i) => (
-                        <li class="flex items-baseline justify-between gap-3 border-b border-white/[0.06] py-2 text-sm">
-                          <a
-                            href={track.link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="truncate text-zinc-200 transition-colors hover:text-pink-300"
-                          >
-                            <span class="mr-2 font-mono text-xs text-zinc-500">
-                              {String(i() + 1).padStart(2, "0")}
-                            </span>
-                            {track.name}
-                          </a>
-                          <span class="shrink-0 font-mono text-xs text-zinc-500">
-                            {track.length}
-                          </span>
-                        </li>
-                      )}
-                    </For>
-                  </ol>
-
-                  <div class="mt-5 flex justify-end">
-                    <a
-                      href={`/music/${album().id}`}
-                      class="text-sm font-medium text-pink-400 transition-colors hover:text-pink-300"
-                    >
-                      Full release page →
-                    </a>
-                  </div>
-                </div>
-              </Show>
             </div>
           )}
         </Show>

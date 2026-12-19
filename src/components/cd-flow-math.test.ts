@@ -29,13 +29,13 @@ test("side CDs mirror symmetrically in 3D and hide past 4 slots", () => {
   assert.equal(far.visible, false);
 });
 
-test("opening focused CD swings lid to OPEN_LID_RAD on straight tray and recedes neighbors", () => {
+test("opening focused CD swings lid to OPEN_LID_RAD, moves left on desktop, and recedes neighbors", () => {
   const center = computeFlowPose3D(0, 1, false);
   const neighbor = computeFlowPose3D(1, 1, false);
   assert.equal(center.lidAngle, OPEN_LID_RAD);
   assert.equal(center.rotY, 0);
   assert.equal(center.rotX, 0);
-  assert.ok(center.x > 0);
+  assert.ok(center.x < -0.5);
   assert.ok(neighbor.z < -1);
   assert.ok(neighbor.dim > 0.8);
 });

@@ -4,7 +4,6 @@ export interface CdMeshInput {
   id: string;
   title: string;
   date: string;
-  tracklist?: { name: string; length: string }[];
 }
 
 export interface CdSharedResources {
@@ -166,11 +165,7 @@ function makeDiscTexture(title: string, year: number): THREE.CanvasTexture {
   return tex;
 }
 
-function makeBookletBackTexture(
-  title: string,
-  year: number,
-  tracklist: { name: string; length: string }[] = []
-): THREE.CanvasTexture {
+function makeBookletBackTexture(title: string, year: number): THREE.CanvasTexture {
   const c = document.createElement("canvas");
   c.width = 512;
   c.height = 512;
@@ -189,54 +184,23 @@ function makeBookletBackTexture(
   ctx.fillStyle = crease;
   ctx.fillRect(440, 0, 72, 512);
 
-  ctx.fillStyle = "rgba(255,255,255,0.88)";
-  ctx.font = "600 22px Inter, sans-serif";
-  ctx.fillText(title, 40, 58, 420);
+  ctx.fillStyle = "rgba(255,255,255,0.28)";
+  ctx.font = "500 14px ui-monospace, monospace";
+  ctx.fillText("COMPACT DISC", 44, 56);
 
-  ctx.strokeStyle = "rgba(255,255,255,0.12)";
-  ctx.beginPath();
-  ctx.moveTo(40, 78);
-  ctx.lineTo(466, 78);
-  ctx.stroke();
+  ctx.fillStyle = "rgba(255,255,255,0.72)";
+  ctx.font = "500 24px Inter, sans-serif";
+  ctx.fillText(title, 44, 256, 420);
 
-  const maxLines = 10;
-  const shown = tracklist.slice(0, maxLines);
-  let y = 112;
-  for (let i = 0; i < shown.length; i++) {
-    const t = shown[i];
-    ctx.fillStyle = "rgba(161,161,170,0.65)";
-    ctx.font = "500 14px ui-monospace, monospace";
-    ctx.textAlign = "left";
-    ctx.fillText(String(i + 1).padStart(2, "0"), 40, y);
-
-    ctx.fillStyle = "rgba(244,244,245,0.82)";
-    ctx.font = "400 15px Inter, sans-serif";
-    ctx.fillText(t.name, 74, y, 326);
-
-    ctx.fillStyle = "rgba(161,161,170,0.65)";
-    ctx.font = "400 14px ui-monospace, monospace";
-    ctx.textAlign = "right";
-    ctx.fillText(t.length, 466, y);
-    y += 30;
-  }
-
-  if (tracklist.length > maxLines) {
-    ctx.textAlign = "left";
-    ctx.fillStyle = "rgba(161,161,170,0.55)";
-    ctx.font = "400 13px ui-monospace, monospace";
-    ctx.fillText(`+${tracklist.length - maxLines} more`, 40, y + 4);
-  }
-
-  ctx.textAlign = "left";
   ctx.strokeStyle = "rgba(255,255,255,0.1)";
   ctx.beginPath();
-  ctx.moveTo(40, 444);
-  ctx.lineTo(466, 444);
+  ctx.moveTo(44, 434);
+  ctx.lineTo(468, 434);
   ctx.stroke();
 
   ctx.fillStyle = "rgba(255,255,255,0.34)";
-  ctx.font = "500 13px ui-monospace, monospace";
-  ctx.fillText(`© ${year} AMAN HARWARA`, 40, 474);
+  ctx.font = "500 14px ui-monospace, monospace";
+  ctx.fillText(`© ${year} AMAN HARWARA`, 44, 464);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -514,7 +478,7 @@ export function createCdCaseObject(
   bookletFront.position.set(LID_W / 2, 0, -0.004);
   lidPivot.add(bookletFront);
 
-  const backTex = trackTex(makeBookletBackTexture(album.title, year, album.tracklist));
+  const backTex = trackTex(makeBookletBackTexture(album.title, year));
   const backMat = trackMat(
     new THREE.MeshStandardMaterial({
       map: backTex,

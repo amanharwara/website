@@ -73,9 +73,10 @@ export function computeFlowPose3D(
   if (openAmount > 0.001) {
     if (abs < 0.5) {
       const t = openAmount * (1 - abs * 2);
-      x += (compact ? 0.34 : 0.48) * t;
-      z += (compact ? -0.52 : -0.26) * t;
-      scale *= 1 - (compact ? 0.2 : 0.04) * t;
+      // Desktop: shift the opened jewel case left to make room for the tracklist column on the right
+      x += (compact ? 0.34 : -0.74) * t;
+      z += (compact ? -0.52 : -0.34) * t;
+      scale *= 1 - (compact ? 0.2 : 0.14) * t;
       lidAngle = OPEN_LID_RAD * t;
     } else {
       z -= 1.35 * openAmount;
