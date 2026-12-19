@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 export interface CdMeshInput {
   id: string;
@@ -117,15 +116,16 @@ function makeDiscTexture(title: string, year: number): THREE.CanvasTexture {
   const cx = 256;
   const cy = 256;
 
-  // Metallic aluminum base
+  // Metallic silver-aluminum base
   const base = ctx.createRadialGradient(cx, cy, 40, cx, cy, 256);
   base.addColorStop(0, "#101116");
   base.addColorStop(0.27, "#101116");
-  base.addColorStop(0.28, "#8c95a6");
-  base.addColorStop(0.32, "#3a3e49");
-  base.addColorStop(0.34, "#242731");
-  base.addColorStop(0.95, "#2f3340");
-  base.addColorStop(1, "#b4bccb");
+  base.addColorStop(0.28, "#b8c2d4");
+  base.addColorStop(0.32, "#636b7e");
+  base.addColorStop(0.34, "#4b5263");
+  base.addColorStop(0.68, "#6a7388");
+  base.addColorStop(0.95, "#555d70");
+  base.addColorStop(1, "#d2dae8");
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, 512, 512);
 
@@ -208,75 +208,109 @@ function makeBookletBackTexture(title: string, year: number): THREE.CanvasTextur
   return tex;
 }
 
+/** Dark-studio softbox environment so clear plastic catches crisp highlights without milky haze */
+function createDarkStudioEnv(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x06070a);
+
+  const box = (w: number, h: number, color: number, pos: [number, number, number], rotY = 0) => {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })
+    );
+    m.position.set(...pos);
+    m.rotation.y = rotY;
+    envScene.add(m);
+  };
+
+  // Overhead angled key softbox + front fill card for CD sheen + cool right/left rims
+  box(7, 2.2, 0xffffff, [-2.5, 4.2, 4.5], 0.35);
+  box(5, 1.8, 0xe8eeff, [0.4, 1.8, 6.4], 0);
+  box(1.6, 5.5, 0xcbd9ff, [5.8, 1.2, 2.5], -Math.PI / 2.4);
+  box(1.4, 4.5, 0x90a4c8, [-5.6, 0.5, 2.2], Math.PI / 2.4);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const rt = pmrem.fromScene(envScene, 0.035);
+  pmrem.dispose();
+  envScene.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      obj.geometry.dispose();
+      (obj.material as THREE.Material).dispose();
+    }
+  });
+  return rt;
+}
+
 export function createStudioLights(
   scene: THREE.Scene,
   renderer: THREE.WebGLRenderer
 ): CdSharedResources {
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
-  pmrem.dispose();
+  const envRT = createDarkStudioEnv(renderer);
   scene.environment = envRT.texture;
-  scene.environmentIntensity = 0.42;
+  scene.environmentIntensity = 1.05;
 
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.85);
-  keyLight.position.set(-2.4, 3.2, 4.6);
+  // Neutral white key + balanced ambient so album artwork keeps true deep blacks & rich colors
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
+  keyLight.position.set(-1.8, 2.4, 5.2);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xc2d8ff, 1.05);
-  rimLight.position.set(3.4, 1.6, 2.0);
+  const rimLight = new THREE.DirectionalLight(0xdbe8ff, 0.7);
+  rimLight.position.set(3.8, 1.2, 2.4);
   scene.add(rimLight);
 
-  const fillLight = new THREE.AmbientLight(0xd8deea, 0.2);
+  const fillLight = new THREE.AmbientLight(0xffffff, 1.25);
   scene.add(fillLight);
 
   const ribsBump = makeRibsTexture();
   const shadowTex = makeShadowTexture();
 
   const trayMat = new THREE.MeshStandardMaterial({
-    color: 0x0c0d12,
-    roughness: 0.48,
-    metalness: 0.06,
+    color: 0x0b0c10,
+    roughness: 0.52,
+    metalness: 0.08,
   });
 
   const acrylicRimMat = new THREE.MeshPhysicalMaterial({
-    color: 0xd8e2f8,
+    color: 0x1e222d,
     transparent: true,
-    opacity: 0.22,
-    roughness: 0.04,
-    metalness: 0.02,
+    opacity: 0.52,
+    roughness: 0.06,
+    metalness: 0.05,
     clearcoat: 1,
-    clearcoatRoughness: 0.03,
-    envMapIntensity: 2.6,
+    clearcoatRoughness: 0.04,
+    reflectivity: 1,
+    envMapIntensity: 2.2,
     depthWrite: false,
   });
 
+  // Black base + clearcoat adds zero milky diffuse haze over dark artwork, only crisp specular glare
   const acrylicFrontMat = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff,
+    color: 0x000000,
     transparent: true,
-    opacity: 0.055,
-    roughness: 0.025,
+    opacity: 0.16,
+    roughness: 0.04,
     metalness: 0,
     clearcoat: 1,
-    clearcoatRoughness: 0.02,
+    clearcoatRoughness: 0.03,
     reflectivity: 1,
-    envMapIntensity: 3.0,
+    envMapIntensity: 2.4,
     depthWrite: false,
   });
 
   const acrylicInnerMat = new THREE.MeshPhysicalMaterial({
-    color: 0xe6ecff,
+    color: 0x000000,
     transparent: true,
-    opacity: 0.05,
-    roughness: 0.05,
+    opacity: 0.12,
+    roughness: 0.06,
     clearcoat: 0.9,
-    envMapIntensity: 2.0,
+    envMapIntensity: 1.8,
     depthWrite: false,
   });
 
   const spindleMat = new THREE.MeshStandardMaterial({
-    color: 0x1b1d25,
-    roughness: 0.36,
-    metalness: 0.3,
+    color: 0x1c1e26,
+    roughness: 0.35,
+    metalness: 0.35,
   });
 
   return {
@@ -365,14 +399,14 @@ export function createCdCaseObject(
   const discMat = trackMat(
     new THREE.MeshPhysicalMaterial({
       map: discTex,
-      metalness: 0.85,
+      metalness: 0.72,
       roughness: 0.22,
       iridescence: 1.0,
       iridescenceIOR: 1.38,
       iridescenceThicknessRange: [160, 640],
       clearcoat: 1.0,
       clearcoatRoughness: 0.08,
-      envMapIntensity: 1.85,
+      envMapIntensity: 2.8,
     })
   );
   const disc = new THREE.Mesh(
@@ -386,14 +420,14 @@ export function createCdCaseObject(
   const spineEdgeTex = trackTex(makeSpineEdgeTexture(album.title, year));
   const spineFrontMat = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: 0x0f1016,
+      color: 0x0b0c10,
       bumpMap: shared.ribsBump,
-      bumpScale: 0.032,
-      roughness: 0.2,
+      bumpScale: 0.04,
+      roughness: 0.22,
       metalness: 0.06,
       clearcoat: 1.0,
       clearcoatRoughness: 0.06,
-      envMapIntensity: 2.2,
+      envMapIntensity: 2.0,
     })
   );
   const spineLeftEdgeMat = trackMat(
@@ -432,9 +466,9 @@ export function createCdCaseObject(
   const coverMat = trackMat(
     new THREE.MeshStandardMaterial({
       map: coverTex,
-      roughness: 0.44,
-      metalness: 0.02,
-      envMapIntensity: 0.5,
+      roughness: 0.82,
+      metalness: 0,
+      envMapIntensity: 0.08,
     })
   );
   const bookletFront = new THREE.Mesh(
@@ -552,9 +586,9 @@ export function createCdCaseObject(
     coverMat.color.copy(dimColor);
     spineLeftEdgeMat.color.copy(dimColor);
     spineFrontMat.color.setRGB(
-      0.059 * brightness,
-      0.063 * brightness,
-      0.086 * brightness
+      0.043 * brightness,
+      0.047 * brightness,
+      0.063 * brightness
     );
     shadowMat.opacity = Math.max(0, 0.85 * (1 - dim));
   }
