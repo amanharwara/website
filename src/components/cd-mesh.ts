@@ -1,0 +1,576 @@
+import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+
+export interface CdMeshInput {
+  id: string;
+  title: string;
+  date: string;
+}
+
+export interface CdSharedResources {
+  envRT: THREE.WebGLRenderTarget;
+  loader: THREE.TextureLoader;
+  maxAnisotropy: number;
+  ribsBump: THREE.CanvasTexture;
+  shadowTex: THREE.CanvasTexture;
+  trayMat: THREE.MeshStandardMaterial;
+  acrylicRimMat: THREE.MeshPhysicalMaterial;
+  acrylicFrontMat: THREE.MeshPhysicalMaterial;
+  acrylicInnerMat: THREE.MeshPhysicalMaterial;
+  spindleMat: THREE.MeshStandardMaterial;
+  dispose: () => void;
+}
+
+export interface CdCaseObject {
+  id: string;
+  index: number;
+  root: THREE.Group;
+  lidPivot: THREE.Group;
+  disc: THREE.Mesh;
+  shadow: THREE.Mesh;
+  setDim: (dim: number) => void;
+  dispose: () => void;
+}
+
+const H = 1.25;
+const D = 0.1;
+const SPINE_W = 0.16;
+const LID_W = 1.26;
+const HINGE_X = -0.55; // left edge of lid / right edge of spine
+
+function makeRibsTexture(): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 64;
+  c.height = 512;
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = "#505050";
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  // Horizontal injection-molded tray ribs between top & bottom hinge blocks
+  for (let y = 40; y < 472; y += 6) {
+    ctx.fillStyle = "#e8e8e8";
+    ctx.fillRect(6, y, 52, 2);
+    ctx.fillStyle = "#181818";
+    ctx.fillRect(6, y + 2, 52, 3);
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function makeShadowTexture(): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 128;
+  const ctx = c.getContext("2d")!;
+  const grad = ctx.createRadialGradient(128, 64, 12, 128, 64, 124);
+  grad.addColorStop(0, "rgba(0,0,0,0.68)");
+  grad.addColorStop(0.55, "rgba(0,0,0,0.24)");
+  grad.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 128);
+  return new THREE.CanvasTexture(c);
+}
+
+function makeSpineEdgeTexture(title: string, year: number): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 96;
+  c.height = 768;
+  const ctx = c.getContext("2d")!;
+
+  ctx.fillStyle = "#15161d";
+  ctx.fillRect(0, 0, 96, 768);
+
+  // Clear endcap bands
+  ctx.fillStyle = "rgba(255,255,255,0.08)";
+  ctx.fillRect(0, 0, 96, 46);
+  ctx.fillRect(0, 722, 96, 46);
+
+  // Crisp vertical spine typography
+  ctx.save();
+  ctx.translate(48, 384);
+  ctx.rotate(Math.PI / 2);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "rgba(244,244,245,0.82)";
+  ctx.font = "500 24px Inter, sans-serif";
+  ctx.fillText(title, 0, 0, 480);
+
+  ctx.fillStyle = "rgba(161,161,170,0.75)";
+  ctx.font = "500 18px ui-monospace, monospace";
+  ctx.fillText(String(year), 290, 0);
+  ctx.fillText("AMAN HARWARA", -275, 0, 140);
+  ctx.restore();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function makeDiscTexture(title: string, year: number): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext("2d")!;
+  const cx = 256;
+  const cy = 256;
+
+  // Metallic aluminum base
+  const base = ctx.createRadialGradient(cx, cy, 40, cx, cy, 256);
+  base.addColorStop(0, "#101116");
+  base.addColorStop(0.27, "#101116");
+  base.addColorStop(0.28, "#8c95a6");
+  base.addColorStop(0.32, "#3a3e49");
+  base.addColorStop(0.34, "#242731");
+  base.addColorStop(0.95, "#2f3340");
+  base.addColorStop(1, "#b4bccb");
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Fine concentric data tracks
+  ctx.strokeStyle = "rgba(255,255,255,0.06)";
+  ctx.lineWidth = 1;
+  for (let r = 92; r < 242; r += 4) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Minimal silkscreened ring + typography
+  ctx.strokeStyle = "rgba(255,255,255,0.22)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 224, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = "rgba(244,244,245,0.88)";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "600 18px Inter, sans-serif";
+  ctx.fillText("AMAN HARWARA", cx, 118);
+
+  ctx.font = "500 20px Inter, sans-serif";
+  ctx.fillText(title, cx, 392, 260);
+
+  ctx.fillStyle = "rgba(212,212,216,0.7)";
+  ctx.font = "500 15px ui-monospace, monospace";
+  ctx.fillText(String(year), 406, cy);
+  ctx.fillText("CD-DA", 106, cy);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+function makeBookletBackTexture(title: string, year: number): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext("2d")!;
+
+  const grad = ctx.createLinearGradient(0, 0, 512, 512);
+  grad.addColorStop(0, "#171820");
+  grad.addColorStop(1, "#0f1016");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Subtle right-edge hinge crease shadow
+  const crease = ctx.createLinearGradient(440, 0, 512, 0);
+  crease.addColorStop(0, "rgba(0,0,0,0)");
+  crease.addColorStop(1, "rgba(0,0,0,0.45)");
+  ctx.fillStyle = crease;
+  ctx.fillRect(440, 0, 72, 512);
+
+  ctx.fillStyle = "rgba(255,255,255,0.28)";
+  ctx.font = "500 14px ui-monospace, monospace";
+  ctx.fillText("COMPACT DISC", 44, 56);
+
+  ctx.fillStyle = "rgba(255,255,255,0.72)";
+  ctx.font = "500 24px Inter, sans-serif";
+  ctx.fillText(title, 44, 256, 420);
+
+  ctx.strokeStyle = "rgba(255,255,255,0.1)";
+  ctx.beginPath();
+  ctx.moveTo(44, 434);
+  ctx.lineTo(468, 434);
+  ctx.stroke();
+
+  ctx.fillStyle = "rgba(255,255,255,0.34)";
+  ctx.font = "500 14px ui-monospace, monospace";
+  ctx.fillText(`© ${year} AMAN HARWARA`, 44, 464);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+export function createStudioLights(
+  scene: THREE.Scene,
+  renderer: THREE.WebGLRenderer
+): CdSharedResources {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+  pmrem.dispose();
+  scene.environment = envRT.texture;
+  scene.environmentIntensity = 0.42;
+
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.85);
+  keyLight.position.set(-2.4, 3.2, 4.6);
+  scene.add(keyLight);
+
+  const rimLight = new THREE.DirectionalLight(0xc2d8ff, 1.05);
+  rimLight.position.set(3.4, 1.6, 2.0);
+  scene.add(rimLight);
+
+  const fillLight = new THREE.AmbientLight(0xd8deea, 0.2);
+  scene.add(fillLight);
+
+  const ribsBump = makeRibsTexture();
+  const shadowTex = makeShadowTexture();
+
+  const trayMat = new THREE.MeshStandardMaterial({
+    color: 0x0c0d12,
+    roughness: 0.48,
+    metalness: 0.06,
+  });
+
+  const acrylicRimMat = new THREE.MeshPhysicalMaterial({
+    color: 0xd8e2f8,
+    transparent: true,
+    opacity: 0.22,
+    roughness: 0.04,
+    metalness: 0.02,
+    clearcoat: 1,
+    clearcoatRoughness: 0.03,
+    envMapIntensity: 2.6,
+    depthWrite: false,
+  });
+
+  const acrylicFrontMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.055,
+    roughness: 0.025,
+    metalness: 0,
+    clearcoat: 1,
+    clearcoatRoughness: 0.02,
+    reflectivity: 1,
+    envMapIntensity: 3.0,
+    depthWrite: false,
+  });
+
+  const acrylicInnerMat = new THREE.MeshPhysicalMaterial({
+    color: 0xe6ecff,
+    transparent: true,
+    opacity: 0.05,
+    roughness: 0.05,
+    clearcoat: 0.9,
+    envMapIntensity: 2.0,
+    depthWrite: false,
+  });
+
+  const spindleMat = new THREE.MeshStandardMaterial({
+    color: 0x1b1d25,
+    roughness: 0.36,
+    metalness: 0.3,
+  });
+
+  return {
+    envRT,
+    loader: new THREE.TextureLoader(),
+    maxAnisotropy: Math.min(8, renderer.capabilities.getMaxAnisotropy()),
+    ribsBump,
+    shadowTex,
+    trayMat,
+    acrylicRimMat,
+    acrylicFrontMat,
+    acrylicInnerMat,
+    spindleMat,
+    dispose: () => {
+      envRT.dispose();
+      ribsBump.dispose();
+      shadowTex.dispose();
+      trayMat.dispose();
+      acrylicRimMat.dispose();
+      acrylicFrontMat.dispose();
+      acrylicInnerMat.dispose();
+      spindleMat.dispose();
+    },
+  };
+}
+
+export function createCdCaseObject(
+  album: CdMeshInput,
+  index: number,
+  shared: CdSharedResources
+): CdCaseObject {
+  const year = new Date(album.date).getFullYear();
+  const root = new THREE.Group();
+  root.userData.cdIndex = index;
+
+  const ownedGeos: THREE.BufferGeometry[] = [];
+  const ownedMats: THREE.Material[] = [];
+  const ownedTex: THREE.Texture[] = [];
+
+  const trackGeo = <T extends THREE.BufferGeometry>(g: T) => {
+    ownedGeos.push(g);
+    return g;
+  };
+  const trackMat = <T extends THREE.Material>(m: T) => {
+    ownedMats.push(m);
+    return m;
+  };
+  const trackTex = <T extends THREE.Texture>(t: T) => {
+    ownedTex.push(t);
+    return t;
+  };
+
+  // --- Back tray & molded circular disc well ---
+  const trayBox = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(LID_W, H, 0.052)),
+    shared.trayMat
+  );
+  trayBox.position.set(0.08, 0, -0.024);
+  root.add(trayBox);
+
+  const wellPit = new THREE.Mesh(
+    trackGeo(new THREE.CircleGeometry(0.585, 64)),
+    trackMat(new THREE.MeshStandardMaterial({ color: 0x0c0d12, roughness: 0.72 }))
+  );
+  wellPit.position.set(0.08, 0, 0.0025);
+  root.add(wellPit);
+
+  const wellRim = new THREE.Mesh(
+    trackGeo(new THREE.RingGeometry(0.578, 0.612, 64)),
+    trackMat(new THREE.MeshStandardMaterial({ color: 0x20222b, roughness: 0.45 }))
+  );
+  wellRim.position.set(0.08, 0, 0.003);
+  root.add(wellRim);
+
+  // Center molded rosette spindle
+  const spindle = new THREE.Mesh(
+    trackGeo(new THREE.CylinderGeometry(0.076, 0.084, 0.026, 20)),
+    shared.spindleMat
+  );
+  spindle.rotation.x = Math.PI / 2;
+  spindle.position.set(0.08, 0, 0.012);
+  root.add(spindle);
+
+  // --- Real 3D iridescent Compact Disc ---
+  const discTex = trackTex(makeDiscTexture(album.title, year));
+  const discMat = trackMat(
+    new THREE.MeshPhysicalMaterial({
+      map: discTex,
+      metalness: 0.85,
+      roughness: 0.22,
+      iridescence: 1.0,
+      iridescenceIOR: 1.38,
+      iridescenceThicknessRange: [160, 640],
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.08,
+      envMapIntensity: 1.85,
+    })
+  );
+  const disc = new THREE.Mesh(
+    trackGeo(new THREE.RingGeometry(0.085, 0.568, 72)),
+    discMat
+  );
+  disc.position.set(0.08, 0, 0.008);
+  root.add(disc);
+
+  // --- Left molded translucent ribbed spine + real printed outer left spine edge ---
+  const spineEdgeTex = trackTex(makeSpineEdgeTexture(album.title, year));
+  const spineFrontMat = trackMat(
+    new THREE.MeshPhysicalMaterial({
+      color: 0x0f1016,
+      bumpMap: shared.ribsBump,
+      bumpScale: 0.032,
+      roughness: 0.2,
+      metalness: 0.06,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
+      envMapIntensity: 2.2,
+    })
+  );
+  const spineLeftEdgeMat = trackMat(
+    new THREE.MeshPhysicalMaterial({
+      map: spineEdgeTex,
+      roughness: 0.16,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
+      envMapIntensity: 1.6,
+    })
+  );
+  // BoxGeometry face order: +x, -x (outer left spine), +y, -y, +z (ribbed front), -z
+  const spine = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(SPINE_W, H, D)),
+    [
+      shared.trayMat,
+      spineLeftEdgeMat,
+      shared.acrylicRimMat,
+      shared.acrylicRimMat,
+      spineFrontMat,
+      shared.trayMat,
+    ]
+  );
+  spine.position.set(HINGE_X - SPINE_W / 2, 0, 0);
+  root.add(spine);
+
+  // --- Real 3D hinged clear acrylic front lid ---
+  const lidPivot = new THREE.Group();
+  lidPivot.position.set(HINGE_X, 0, 0.044);
+  root.add(lidPivot);
+
+  const coverTex = trackTex(shared.loader.load(`/assets/music/${album.id}.webp`));
+  coverTex.colorSpace = THREE.SRGBColorSpace;
+  coverTex.anisotropy = shared.maxAnisotropy;
+
+  const coverMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      map: coverTex,
+      roughness: 0.44,
+      metalness: 0.02,
+      envMapIntensity: 0.5,
+    })
+  );
+  const bookletFront = new THREE.Mesh(
+    trackGeo(new THREE.PlaneGeometry(1.2, 1.2)),
+    coverMat
+  );
+  bookletFront.position.set(LID_W / 2, 0, -0.004);
+  lidPivot.add(bookletFront);
+
+  const backTex = trackTex(makeBookletBackTexture(album.title, year));
+  const backMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      map: backTex,
+      roughness: 0.65,
+      metalness: 0.02,
+      envMapIntensity: 0.4,
+    })
+  );
+  const bookletBack = new THREE.Mesh(
+    trackGeo(new THREE.PlaneGeometry(1.2, 1.2)),
+    backMat
+  );
+  bookletBack.rotation.y = Math.PI;
+  bookletBack.position.set(LID_W / 2, 0, -0.01);
+  lidPivot.add(bookletBack);
+
+  // Glossy clear polystyrene panes on front & inside of the lid
+  const frontGlass = new THREE.Mesh(
+    trackGeo(new THREE.PlaneGeometry(1.24, 1.22)),
+    shared.acrylicFrontMat
+  );
+  frontGlass.position.set(LID_W / 2, 0, 0.008);
+  lidPivot.add(frontGlass);
+
+  const innerGlass = new THREE.Mesh(
+    trackGeo(new THREE.PlaneGeometry(1.24, 1.22)),
+    shared.acrylicInnerMat
+  );
+  innerGlass.rotation.y = Math.PI;
+  innerGlass.position.set(LID_W / 2, 0, -0.014);
+  lidPivot.add(innerGlass);
+
+  // 4 real 3D clear acrylic perimeter rim walls on the lid
+  const rimD = 0.036;
+  const rimT = 0.024;
+  const topRim = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(LID_W, rimT, rimD)),
+    shared.acrylicRimMat
+  );
+  topRim.position.set(LID_W / 2, H / 2 - rimT / 2, -0.008);
+  lidPivot.add(topRim);
+
+  const bottomRim = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(LID_W, rimT, rimD)),
+    shared.acrylicRimMat
+  );
+  bottomRim.position.set(LID_W / 2, -H / 2 + rimT / 2, -0.008);
+  lidPivot.add(bottomRim);
+
+  const rightRim = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(rimT, H, rimD)),
+    shared.acrylicRimMat
+  );
+  rightRim.position.set(LID_W - rimT / 2, 0, -0.008);
+  lidPivot.add(rightRim);
+
+  const hingeBar = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(0.02, H, rimD)),
+    shared.acrylicRimMat
+  );
+  hingeBar.position.set(0.01, 0, -0.008);
+  lidPivot.add(hingeBar);
+
+  // 4 real 3D molded booklet retainer tabs
+  const tabGeo = trackGeo(new THREE.BoxGeometry(0.11, 0.026, 0.01));
+  const tabCoords: [number, number][] = [
+    [0.34, 0.59],
+    [0.92, 0.59],
+    [0.34, -0.59],
+    [0.92, -0.59],
+  ];
+  for (const [tx, ty] of tabCoords) {
+    const tab = new THREE.Mesh(tabGeo, shared.acrylicRimMat);
+    tab.position.set(tx, ty, 0.005);
+    lidPivot.add(tab);
+  }
+
+  // Soft studio ground shadow underneath the case
+  const shadowMat = trackMat(
+    new THREE.MeshBasicMaterial({
+      map: shared.shadowTex,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+    })
+  );
+  const shadow = new THREE.Mesh(
+    trackGeo(new THREE.PlaneGeometry(1.78, 0.86)),
+    shadowMat
+  );
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.set(0, -0.68, 0);
+  root.add(shadow);
+
+  // Tag every child mesh with cdIndex for fast raycasting
+  root.traverse((obj) => {
+    obj.userData.cdIndex = index;
+  });
+
+  const dimColor = new THREE.Color();
+
+  function setDim(dim: number) {
+    const brightness = Math.max(0.1, 1 - dim * 0.88);
+    dimColor.setScalar(brightness);
+    coverMat.color.copy(dimColor);
+    spineLeftEdgeMat.color.copy(dimColor);
+    spineFrontMat.color.setRGB(
+      0.059 * brightness,
+      0.063 * brightness,
+      0.086 * brightness
+    );
+    shadowMat.opacity = Math.max(0, 0.85 * (1 - dim));
+  }
+
+  return {
+    id: album.id,
+    index,
+    root,
+    lidPivot,
+    disc,
+    shadow,
+    setDim,
+    dispose: () => {
+      ownedGeos.forEach((g) => g.dispose());
+      ownedMats.forEach((m) => m.dispose());
+      ownedTex.forEach((t) => t.dispose());
+    },
+  };
+}

@@ -1,174 +1,168 @@
-import { Show, createSignal } from "solid-js";
-import "./cd-case.css";
+import { Show, createSignal, onCleanup, onMount } from "solid-js";
+import * as THREE from "three";
+import { createCdCaseObject, createStudioLights } from "./cd-mesh";
+import { OPEN_LID_RAD } from "./cd-flow-math";
 
 export interface CdCaseProps {
   id: string;
   title: string;
   date: string;
   openable?: boolean;
-  showToggle?: boolean;
-  show3dEdges?: boolean;
-  eager?: boolean;
-  /** Controlled open state & lid angle (used by CdFlow to lock lid swing to rAF) */
-  open?: boolean;
-  lidAngle?: number;
-  disableTilt?: boolean;
-  onClick?: () => void;
 }
 
 export default function CdCase(props: CdCaseProps) {
-  const [localOpen, setLocalOpen] = createSignal(false);
-  const [tilt, setTilt] = createSignal({ rx: 0, ry: 0, gx: 30, gy: 22, go: 0, active: false });
+  const [open, setOpen] = createSignal(false);
+  const [webglFailed, setWebglFailed] = createSignal(false);
+  let wrapRef: HTMLDivElement | undefined;
+  let canvasRef: HTMLCanvasElement | undefined;
 
-  const isOpen = () => (props.open !== undefined ? props.open : localOpen());
-  const coverSrc = () => `/assets/music/${props.id}.webp`;
-  const year = () => new Date(props.date).getFullYear();
+  let targetOpen = 0;
+  let targetRx = 0;
+  let targetRy = 0;
 
-  const lidPast90 = () => {
-    if (props.lidAngle !== undefined) return props.lidAngle <= -90;
-    return undefined;
-  };
-
-  function resetTilt() {
-    setTilt({ rx: 0, ry: 0, gx: 30, gy: 22, go: 0, active: false });
+  function toggleOpen() {
+    if (!props.openable) return;
+    const next = !open();
+    setOpen(next);
+    targetOpen = next ? 1 : 0;
+    if (next) {
+      targetRx = 0;
+      targetRy = 0;
+    }
   }
+
+  onMount(() => {
+    if (!canvasRef || !wrapRef) return;
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas: canvasRef,
+        alpha: true,
+        antialias: true,
+        powerPreference: "high-performance",
+      });
+    } catch {
+      setWebglFailed(true);
+      return;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(32, 1.136, 0.1, 20);
+    camera.position.set(0, 0.04, 3.05);
+
+    const shared = createStudioLights(scene, renderer);
+    const cd = createCdCaseObject(props, 0, shared);
+    scene.add(cd.root);
+
+    let currentOpen = 0;
+    let currentRx = 0;
+    let currentRy = 0;
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const resize = () => {
+      if (!wrapRef) return;
+      const w = Math.max(1, wrapRef.clientWidth);
+      const h = Math.max(1, wrapRef.clientHeight);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(wrapRef);
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const animate = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      const damp = reducedMotion.matches ? 1 : 1 - Math.exp(-10 * dt);
+      currentOpen += (targetOpen - currentOpen) * damp;
+      currentRx += (targetRx - currentRx) * damp;
+      currentRy += (targetRy - currentRy) * damp;
+
+      // Fit both panels cleanly inside the single-column viewport when opened
+      cd.root.position.set(0.45 * currentOpen, 0, -1.65 * currentOpen);
+      cd.root.rotation.set(currentRx, currentRy, 0);
+      cd.lidPivot.rotation.y = OPEN_LID_RAD * currentOpen;
+
+      if (currentOpen > 0.25 && !reducedMotion.matches) {
+        cd.disc.rotation.z -= dt * 0.45;
+      }
+
+      renderer.render(scene, camera);
+      rafId = requestAnimationFrame(animate);
+    };
+    rafId = requestAnimationFrame(animate);
+
+    onCleanup(() => {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+      cd.dispose();
+      shared.dispose();
+      renderer.dispose();
+    });
+  });
 
   function handlePointerMove(e: PointerEvent & { currentTarget: HTMLDivElement }) {
-    if (e.pointerType !== "mouse" || isOpen() || props.disableTilt) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (e.pointerType !== "mouse" || open()) return;
     const rect = e.currentTarget.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-    setTilt({
-      rx: (0.5 - py) * 11,
-      ry: (px - 0.5) * 11,
-      gx: px * 100,
-      gy: py * 100,
-      go: 1,
-      active: true,
-    });
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    targetRx = ny * 0.24;
+    targetRy = nx * 0.32;
   }
 
-  function handleClick() {
-    resetTilt();
-    if (props.onClick) {
-      props.onClick();
-    } else if (props.openable) {
-      setLocalOpen((prev) => !prev);
-    }
+  function resetTilt() {
+    targetRx = 0;
+    targetRy = 0;
   }
 
   return (
     <div>
-      <div
-        class="cd-stage"
-        data-openable={props.openable ? "true" : undefined}
-        data-open={isOpen() ? "true" : "false"}
-        data-tilting={tilt().active ? "true" : undefined}
-        data-lid-past-90={
-          lidPast90() === undefined ? undefined : lidPast90() ? "true" : "false"
-        }
-        style={{
-          "--rx": `${tilt().rx.toFixed(2)}deg`,
-          "--ry": `${tilt().ry.toFixed(2)}deg`,
-          "--gx": `${tilt().gx.toFixed(1)}%`,
-          "--gy": `${tilt().gy.toFixed(1)}%`,
-          "--go": String(tilt().go),
-          ...(props.lidAngle !== undefined
-            ? { "--lid-angle": `${props.lidAngle.toFixed(2)}deg` }
-            : {}),
-        }}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={resetTilt}
-        onClick={handleClick}
-      >
-        <div class="cd-shadow" aria-hidden="true" />
-
-        <div class="cd-body">
-          <Show when={props.show3dEdges}>
-            <div class="cd-edge-left" aria-hidden="true">
-              <span class="cd-edge-left-title">{props.title}</span>
-            </div>
-            <div class="cd-edge-right" aria-hidden="true" />
-          </Show>
-
-          <Show when={props.openable}>
-            <div class="cd-tray" aria-hidden="true">
-              <div class="cd-well">
-                <div class="cd-disc">
-                  <div class="cd-disc-sheen" />
-                  <div class="cd-disc-label">
-                    <span>AMAN HARWARA</span>
-                    <span class="cd-disc-title">{props.title}</span>
-                  </div>
-                  <div class="cd-disc-clamp" />
-                </div>
-                <div class="cd-spindle" />
-              </div>
-            </div>
-          </Show>
-
-          <div class="cd-spine" aria-hidden="true">
-            <div
-              class="cd-spine-bleed"
-              style={{ "background-image": `url('${coverSrc()}')` }}
+      <Show
+        when={!webglFailed()}
+        fallback={
+          <div class="aspect-square bg-zinc-700">
+            <img
+              src={`/assets/music/${props.id}.webp`}
+              alt={`Cover art for ${props.title}`}
+              class="h-full w-full"
             />
-            <div class="cd-spine-ribs" />
           </div>
+        }
+      >
+        <div
+          ref={wrapRef}
+          class="relative w-full aspect-[142/125] select-none"
+          classList={{ "cursor-pointer": !!props.openable }}
+          onPointerMove={handlePointerMove}
+          onPointerLeave={resetTilt}
+          onClick={toggleOpen}
+        >
+          <canvas ref={canvasRef} class="block h-full w-full" />
+        </div>
 
-          <div class="cd-lid">
-            <div class="cd-lid-front">
-              <div class="cd-booklet">
-                <img
-                  src={coverSrc()}
-                  alt={`Cover art for ${props.title}`}
-                  decoding={props.eager ? undefined : "async"}
-                  loading={props.eager ? undefined : "lazy"}
-                  draggable={false}
-                />
-              </div>
-              <div class="cd-tab cd-tab--tl" aria-hidden="true" />
-              <div class="cd-tab cd-tab--tr" aria-hidden="true" />
-              <div class="cd-tab cd-tab--bl" aria-hidden="true" />
-              <div class="cd-tab cd-tab--br" aria-hidden="true" />
-              <div class="cd-thumb-notch" aria-hidden="true" />
-              <div class="cd-gloss" aria-hidden="true" />
-            </div>
-
-            <Show when={props.openable}>
-              <div class="cd-lid-back" aria-hidden="true">
-                <div class="cd-lid-back-inner">
-                  <div
-                    class="cd-lid-back-echo"
-                    style={{ "background-image": `url('${coverSrc()}')` }}
-                  />
-                  <div class="cd-lid-back-meta">
-                    <span>COMPACT DISC</span>
-                    <span>© {year()} AMAN HARWARA</span>
-                  </div>
-                </div>
-                <div class="cd-tab cd-tab--tl" />
-                <div class="cd-tab cd-tab--tr" />
-                <div class="cd-tab cd-tab--bl" />
-                <div class="cd-tab cd-tab--br" />
-              </div>
-            </Show>
+        <Show when={props.openable}>
+          <div class="mt-4">
+            <button
+              type="button"
+              aria-expanded={open()}
+              onClick={toggleOpen}
+              class="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-sm font-medium text-zinc-200 transition-colors hover:border-white/25 hover:bg-white/[0.08] hover:text-white"
+            >
+              {open() ? "Close case" : "Open case"}
+            </button>
           </div>
-        </div>
-      </div>
-
-      <Show when={props.openable && props.showToggle}>
-        <div class="mt-6">
-          <button
-            type="button"
-            aria-expanded={isOpen()}
-            onClick={handleClick}
-            class="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-sm font-medium text-zinc-200 transition-colors hover:border-white/25 hover:bg-white/[0.08] hover:text-white"
-          >
-            {isOpen() ? "Close case" : "Open case"}
-          </button>
-        </div>
+        </Show>
       </Show>
     </div>
   );
