@@ -1,0 +1,1393 @@
+---
+import type { EnrichedAlbum } from "../utils/music";
+
+interface Props {
+  album: EnrichedAlbum;
+  openable?: boolean;
+  show3dEdges?: boolean;
+  loadImageEager?: boolean;
+  size?: "default" | "compact" | "hero";
+  class?: string;
+}
+
+const {
+  album,
+  openable = false,
+  show3dEdges = false,
+  loadImageEager = false,
+  size = "default",
+  class: className = "",
+} = Astro.props;
+
+const { entry, catalogNo, year, coverSrc, accent, trackCount, totalDuration } =
+  album;
+const { title, genre } = entry.data;
+---
+
+<div
+  class:list={["cd-stage", `cd-stage--${size}`, className]}
+  data-cd-case
+  data-cd-openable={openable ? "true" : undefined}
+  data-open="false"
+  style={`--spine-tint: ${accent.spineTint}; --spine-bar: ${accent.spineBar}; --disc-accent: ${accent.discAccent};`}
+>
+  <div class="cd-contact-shadow" aria-hidden="true"></div>
+
+  <div class="cd-body">
+    {/* Real 3D extruded 10mm jewel case side walls (visible when tilted) */}
+    {
+      show3dEdges && (
+        <>
+          <div class="cd-edge-left" aria-hidden="true">
+            <span class="cd-edge-left-cap" />
+            <span class="cd-edge-left-inlay">
+              <span class="cd-edge-left-bar" />
+              <span class="cd-edge-left-text">{title}</span>
+              <span class="cd-edge-left-cat">{catalogNo}</span>
+            </span>
+            <span class="cd-edge-left-cap" />
+          </div>
+          <div class="cd-edge-right" aria-hidden="true">
+            <span class="cd-edge-right-lid" />
+            <span class="cd-edge-right-pages" />
+            <span class="cd-edge-right-tray" />
+          </div>
+          <div class="cd-edge-top" aria-hidden="true" />
+          <div class="cd-edge-bottom" aria-hidden="true" />
+        </>
+      )
+    }
+    {/* Back tray & iridescent CD interior (rendered for openable cases) */}
+    {
+      openable && (
+        <div class="cd-tray" aria-hidden="true">
+          <div class="cd-tray-well">
+            <div class="cd-tray-cutout cd-tray-cutout--tl" />
+            <div class="cd-tray-cutout cd-tray-cutout--tr" />
+            <div class="cd-tray-cutout cd-tray-cutout--bl" />
+            <div class="cd-tray-cutout cd-tray-cutout--br" />
+
+            <div class="cd-disc">
+              <div class="cd-disc-sheen" />
+              <div class="cd-disc-grooves" />
+              <div class="cd-disc-label">
+                <span class="cd-disc-artist">AMAN HARWARA</span>
+                <span class="cd-disc-cat">{catalogNo}</span>
+                <span class="cd-disc-year">{year}</span>
+                <span class="cd-disc-title">{title}</span>
+              </div>
+              <div class="cd-disc-stacking-ring" />
+              <div class="cd-disc-clamp" />
+              <div class="cd-disc-hole" />
+            </div>
+
+            <div class="cd-spindle">
+              <div class="cd-spindle-teeth" />
+              <div class="cd-spindle-core" />
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    {/* Iconic left molded translucent ribbed spine */}
+    <div class="cd-spine" aria-hidden="true">
+      <div
+        class="cd-spine-bleed"
+        style={`background-image: url('${coverSrc}');`}
+      >
+      </div>
+      <div class="cd-spine-tint"></div>
+      <div class="cd-hinge-knuckle cd-hinge-knuckle--top"></div>
+      <div class="cd-spine-ribs"></div>
+      <div class="cd-hinge-knuckle cd-hinge-knuckle--bottom"></div>
+      <div class="cd-spine-contour"></div>
+    </div>
+
+    {/* Hinged clear polystyrene front lid */}
+    <div class="cd-lid">
+      <div class="cd-lid-front">
+        {/* Vertical clear hinge channel between spine and booklet */}
+        <div class="cd-hinge-channel" aria-hidden="true"></div>
+
+        {/* Exact 1:1 square paper booklet pocket */}
+        <div class="cd-booklet">
+          <img
+            src={coverSrc}
+            alt={`CD case cover art for ${title}`}
+            class="cd-artwork"
+            decoding={loadImageEager ? undefined : "async"}
+            loading={loadImageEager ? undefined : "lazy"}
+            draggable="false"
+          />
+          <div class="cd-booklet-fold" aria-hidden="true"></div>
+          <div class="cd-booklet-inset" aria-hidden="true"></div>
+        </div>
+
+        {/* Molded clear acrylic booklet retainer tabs (2 top, 2 bottom) */}
+        <div class="cd-tab cd-tab--tl" aria-hidden="true"></div>
+        <div class="cd-tab cd-tab--tr" aria-hidden="true"></div>
+        <div class="cd-tab cd-tab--bl" aria-hidden="true"></div>
+        <div class="cd-tab cd-tab--br" aria-hidden="true"></div>
+
+        {/* Right-edge thumb opening catch */}
+        <div class="cd-thumb-notch" aria-hidden="true"></div>
+
+        {/* Clear acrylic bevel rim refraction */}
+        <div class="cd-acrylic-bevel" aria-hidden="true"></div>
+
+        {/* Static ambient diagonal reflection & micro-patina */}
+        <div class="cd-gloss-static" aria-hidden="true"></div>
+        <svg
+          class="cd-micro-patina"
+          viewBox="0 0 200 200"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M18 42 L68 24 M124 166 L178 144 M44 152 L88 136 M132 34 L164 52"
+            stroke="white"
+            stroke-width="0.45"
+            stroke-linecap="round"
+            fill="none"
+            opacity="0.42"></path>
+          <path
+            d="M82 64 L112 50 M26 112 L52 104"
+            stroke="white"
+            stroke-width="0.3"
+            stroke-linecap="round"
+            fill="none"
+            opacity="0.3"></path>
+        </svg>
+
+        {/* Pointer-tracking dynamic specular glare */}
+        <div class="cd-gloss-dynamic" aria-hidden="true"></div>
+      </div>
+
+      {/* Inside face of the acrylic lid + back of booklet when opened */}
+      {
+        openable && (
+          <div class="cd-lid-back" aria-hidden="true">
+            <div class="cd-liner-back">
+              <div class="cd-liner-kicker">COMPACT DISC DIGITAL AUDIO</div>
+              <div class="cd-liner-title">{title}</div>
+              <div class="cd-liner-meta">
+                <span>{genre.join(" / ")}</span>
+                <span>
+                  {trackCount} {trackCount === 1 ? "track" : "tracks"} ·{" "}
+                  {totalDuration}
+                </span>
+              </div>
+              <div class="cd-liner-footer">
+                <span>{catalogNo}</span>
+                <span>© {year} AMAN HARWARA</span>
+              </div>
+            </div>
+          </div>
+        )
+      }
+    </div>
+
+    {/* Outer clear polystyrene case edge highlight */}
+    <div class="cd-outer-rim" aria-hidden="true"></div>
+  </div>
+</div>
+
+<script>
+  declare global {
+    interface Window {
+      __cdCaseInitialized?: boolean;
+    }
+  }
+
+  function initCdCases() {
+    if (window.__cdCaseInitialized) return;
+    window.__cdCaseInitialized = true;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    document.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse" || reducedMotion.matches) return;
+      const target = e.target as HTMLElement | null;
+      const stage = target?.closest?.("[data-cd-case]") as HTMLElement | null;
+      if (
+        !stage ||
+        stage.dataset.open === "true" ||
+        stage.closest('[data-flowing="true"]')
+      ) {
+        return;
+      }
+
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      const clampedX = Math.max(0, Math.min(1, px));
+      const clampedY = Math.max(0, Math.min(1, py));
+
+      const maxTilt = stage.classList.contains("cd-stage--hero") ? 5.5 : 7;
+      const rx = (0.5 - clampedY) * maxTilt * 2;
+      const ry = (clampedX - 0.5) * maxTilt * 2;
+
+      stage.style.setProperty("--rx", `${rx.toFixed(2)}deg`);
+      stage.style.setProperty("--ry", `${ry.toFixed(2)}deg`);
+      stage.style.setProperty("--glare-x", `${(clampedX * 100).toFixed(1)}%`);
+      stage.style.setProperty("--glare-y", `${(clampedY * 100).toFixed(1)}%`);
+      stage.style.setProperty("--glare-opacity", "1");
+      stage.style.setProperty(
+        "--shadow-x",
+        `${((0.5 - clampedX) * 14).toFixed(1)}px`
+      );
+      stage.style.setProperty(
+        "--shadow-y",
+        `${(16 + (0.5 - clampedY) * 10).toFixed(1)}px`
+      );
+      stage.dataset.tilting = "true";
+    });
+
+    document.addEventListener(
+      "pointerleave",
+      (e) => {
+        const target = e.target as HTMLElement | null;
+        if (!target?.matches?.("[data-cd-case]")) return;
+        resetTilt(target);
+      },
+      true
+    );
+
+    // Also reset on pointerout leaving a stage
+    document.addEventListener("pointerout", (e) => {
+      const target = e.target as HTMLElement | null;
+      const stage = target?.closest?.("[data-cd-case]") as HTMLElement | null;
+      if (!stage) return;
+      const related = e.relatedTarget as Node | null;
+      if (related && stage.contains(related)) return;
+      resetTilt(stage);
+    });
+
+    function resetTilt(stage: HTMLElement) {
+      stage.style.setProperty("--rx", "0deg");
+      stage.style.setProperty("--ry", "0deg");
+      stage.style.setProperty("--glare-opacity", "0");
+      stage.style.setProperty("--shadow-x", "0px");
+      stage.style.setProperty("--shadow-y", "16px");
+      delete stage.dataset.tilting;
+    }
+
+    // Handle clicking directly on openable CD cases
+    document.addEventListener("click", (e) => {
+      const target = e.target as HTMLElement | null;
+      const openableStage = target?.closest?.(
+        '[data-cd-openable="true"]'
+      ) as HTMLElement | null;
+      if (!openableStage) return;
+
+      toggleCdCase(openableStage);
+    });
+
+    // Handle external toggle buttons with data-cd-toggle="#id" or inside a wrapper
+    document.addEventListener("click", (e) => {
+      const target = e.target as HTMLElement | null;
+      const btn = target?.closest?.("[data-cd-toggle]") as HTMLElement | null;
+      if (!btn) return;
+
+      const selector = btn.getAttribute("data-cd-toggle");
+      const container = selector
+        ? (document.querySelector(selector) as HTMLElement | null)
+        : (btn
+            .closest("[data-cd-interactive-group]")
+            ?.querySelector('[data-cd-openable="true"]') as HTMLElement | null);
+
+      if (!container) return;
+      toggleCdCase(container);
+    });
+
+    function toggleCdCase(stage: HTMLElement) {
+      const isOpen = stage.dataset.open === "true";
+      const nextOpen = !isOpen;
+      stage.dataset.open = nextOpen ? "true" : "false";
+      if (nextOpen) {
+        resetTilt(stage);
+      }
+
+      const group = stage.closest("[data-cd-interactive-group]");
+      if (group) {
+        const buttons = group.querySelectorAll<HTMLElement>("[data-cd-toggle]");
+        buttons.forEach((btn) => {
+          btn.setAttribute("aria-expanded", String(nextOpen));
+          const label = btn.querySelector("[data-cd-toggle-label]");
+          if (label) {
+            label.textContent = nextOpen ? "Close case" : "Open case";
+          }
+        });
+      }
+    }
+  }
+
+  initCdCases();
+</script>
+
+<style>
+  .cd-stage {
+    --rx: 0deg;
+    --ry: 0deg;
+    --glare-x: 32%;
+    --glare-y: 22%;
+    --glare-opacity: 0;
+    --shadow-x: 0px;
+    --shadow-y: 16px;
+    --lift: 0px;
+
+    position: relative;
+    width: 100%;
+    aspect-ratio: 142 / 125;
+    perspective: 1850px;
+    transform-style: preserve-3d;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .cd-stage[data-cd-openable="true"] {
+    cursor: pointer;
+  }
+
+  .cd-stage:hover:not([data-open="true"]) {
+    --lift: -4px;
+  }
+
+  /* Grounded studio contact shadow directly under the bottom acrylic edge */
+  .cd-contact-shadow {
+    position: absolute;
+    left: 2.5%;
+    right: 2.5%;
+    bottom: -7px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(0, 0, 0, 0.72) 0%,
+      rgba(0, 0, 0, 0.36) 48%,
+      transparent 76%
+    );
+    filter: blur(4px);
+    pointer-events: none;
+    transition:
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity: 0.92;
+  }
+
+  .cd-stage:hover:not([data-open="true"]) .cd-contact-shadow {
+    transform: scaleX(0.95) translateY(3px);
+    opacity: 0.68;
+  }
+
+  .cd-body {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 3px;
+    background: #14151a;
+    transform-style: preserve-3d;
+    transform: translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry));
+    transition:
+      transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow:
+      var(--shadow-x) var(--shadow-y) 30px -6px rgba(0, 0, 0, 0.75),
+      0 6px 14px -4px rgba(0, 0, 0, 0.58),
+      0 1px 2px rgba(0, 0, 0, 0.65);
+  }
+
+  .cd-stage[data-tilting="true"] .cd-body {
+    transition:
+      transform 0.08s linear,
+      box-shadow 0.14s ease-out;
+  }
+
+  /* =========================================================
+     LEFT MOLDED TRANSLUCENT RIBBED SPINE (11.5% width)
+     ========================================================= */
+  .cd-spine {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 11.5%;
+    border-radius: 3px 0 0 3px;
+    overflow: hidden;
+    background: #121318;
+    z-index: 3;
+    box-shadow:
+      inset 1px 0 0 rgba(255, 255, 255, 0.3),
+      inset 2px 0 3px rgba(255, 255, 255, 0.08),
+      inset -1px 0 0 rgba(0, 0, 0, 0.85),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.14);
+  }
+
+  /* Soft album-artwork bleed visible behind the translucent smoked tray */
+  .cd-spine-bleed {
+    position: absolute;
+    inset: -12%;
+    background-size: cover;
+    background-position: left center;
+    filter: blur(8px) saturate(1.25) brightness(0.62);
+    opacity: 0.42;
+    transform: scaleX(-1);
+  }
+
+  .cd-spine-tint {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(16, 17, 22, 0.72),
+      var(--spine-tint, rgba(161, 161, 170, 0.2)) 48%,
+      rgba(12, 13, 18, 0.82)
+    );
+  }
+
+  /* Injection-molded horizontal ribs */
+  .cd-spine-ribs {
+    position: absolute;
+    left: 11%;
+    right: 11%;
+    top: 7.5%;
+    bottom: 7.5%;
+    border-radius: 1px;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.16) 0px,
+      rgba(255, 255, 255, 0.05) 1px,
+      rgba(0, 0, 0, 0.58) 1.5px,
+      rgba(0, 0, 0, 0.24) 3px
+    );
+    box-shadow:
+      inset 1px 0 1px rgba(0, 0, 0, 0.55),
+      inset -1px 0 1px rgba(255, 255, 255, 0.12),
+      0 1px 0 rgba(255, 255, 255, 0.12),
+      0 -1px 0 rgba(0, 0, 0, 0.55);
+  }
+
+  .cd-stage--compact .cd-spine-ribs {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.15) 0px,
+      rgba(255, 255, 255, 0.04) 0.8px,
+      rgba(0, 0, 0, 0.55) 1.2px,
+      rgba(0, 0, 0, 0.22) 2.4px
+    );
+  }
+
+  /* Top & bottom molded clear acrylic hinge knuckles */
+  .cd-hinge-knuckle {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    height: 6.4%;
+    background: linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.06) 35%,
+      rgba(0, 0, 0, 0.35) 70%,
+      rgba(255, 255, 255, 0.2) 92%,
+      rgba(0, 0, 0, 0.45) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.26),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.65);
+  }
+
+  .cd-hinge-knuckle--top {
+    top: 0.6%;
+    border-radius: 2px 1px 1px 1px;
+  }
+
+  .cd-hinge-knuckle--top::after {
+    content: "";
+    position: absolute;
+    left: 22%;
+    right: 18%;
+    bottom: 22%;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.22);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.65);
+  }
+
+  .cd-hinge-knuckle--bottom {
+    bottom: 0.6%;
+    border-radius: 1px 1px 1px 2px;
+  }
+
+  .cd-hinge-knuckle--bottom::after {
+    content: "";
+    position: absolute;
+    left: 22%;
+    right: 18%;
+    top: 22%;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.65);
+  }
+
+  /* Cylindrical lighting & vertical refraction across the spine */
+  .cd-spine-contour {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        rgba(14, 15, 20, var(--cd-dim, 0)),
+        rgba(14, 15, 20, var(--cd-dim, 0))
+      ),
+      linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(255, 255, 255, 0.06) 14%,
+        rgba(0, 0, 0, 0.14) 48%,
+        rgba(0, 0, 0, 0.42) 82%,
+        rgba(255, 255, 255, 0.28) 93%,
+        rgba(0, 0, 0, 0.65) 100%
+      );
+  }
+
+  /* =========================================================
+     HINGED CLEAR POLYSTYRENE FRONT LID (88.5% width)
+     ========================================================= */
+  .cd-lid {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 11.5%;
+    right: 0;
+    transform-origin: 0% 50%;
+    transform-style: preserve-3d;
+    transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 4;
+  }
+
+  .cd-stage[data-open="true"] .cd-lid {
+    transform: rotateY(-158deg);
+  }
+
+  /* Outside CdFlow (e.g. album detail page), fit the opened 2-panel spread cleanly inside its column */
+  .cd-stage[data-open="true"] .cd-body {
+    transform: translateX(42%) scale(0.58);
+  }
+
+  .cd-lid-front {
+    position: absolute;
+    inset: 0;
+    border-radius: 0 3px 3px 0;
+    overflow: hidden;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(20, 22, 28, 0.92) 15%,
+      rgba(14, 15, 20, 0.96) 100%
+    );
+    backface-visibility: hidden;
+  }
+
+  .cd-lid-front::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    pointer-events: none;
+    background: rgba(14, 15, 20, var(--cd-dim, 0));
+  }
+
+  /* Vertical hinge channel immediately right of the spine */
+  .cd-hinge-channel {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 2.6%;
+    z-index: 6;
+    pointer-events: none;
+    background: linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.32) 0%,
+      rgba(255, 255, 255, 0.09) 24%,
+      rgba(0, 0, 0, 0.62) 60%,
+      rgba(255, 255, 255, 0.16) 86%,
+      rgba(0, 0, 0, 0.45) 100%
+    );
+  }
+
+  /* Exact 1:1 square paper booklet pocket (zero artwork cropping) */
+  .cd-booklet {
+    position: absolute;
+    top: 2.4%;
+    bottom: 2.4%;
+    left: 2.6%;
+    right: 2.7%;
+    overflow: hidden;
+    background: #1c1d22;
+    border-radius: 1px;
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.68),
+      0 0 0 2px rgba(255, 255, 255, 0.06);
+  }
+
+  .cd-artwork {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Subtle paper booklet spine fold crease on the left inside edge */
+  .cd-booklet-fold {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4.5%;
+    pointer-events: none;
+    background: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.34) 0%,
+      rgba(255, 255, 255, 0.11) 24%,
+      rgba(0, 0, 0, 0.12) 48%,
+      transparent 100%
+    );
+  }
+
+  /* Recessed paper shadow inside the clear acrylic bezel */
+  .cd-booklet-inset {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow:
+      inset 1px 1px 2px rgba(0, 0, 0, 0.32),
+      inset -1px -1px 2px rgba(0, 0, 0, 0.22);
+  }
+
+  /* =========================================================
+     4 MOLDED CLEAR PLASTIC BOOKLET RETAINER TABS
+     ========================================================= */
+  .cd-tab {
+    position: absolute;
+    width: 9.5%;
+    height: 2.5%;
+    z-index: 8;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.26) 0%,
+      rgba(255, 255, 255, 0.08) 55%,
+      rgba(0, 0, 0, 0.14) 100%
+    );
+    backdrop-filter: blur(0.5px);
+  }
+
+  .cd-tab--tl,
+  .cd-tab--tr {
+    top: 2.2%;
+    border-radius: 0 0 4px 4px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-top: none;
+    box-shadow:
+      0 1.5px 2.5px rgba(0, 0, 0, 0.42),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.24);
+  }
+
+  .cd-tab--bl,
+  .cd-tab--br {
+    bottom: 2.2%;
+    border-radius: 4px 4px 0 0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-bottom: none;
+    background: linear-gradient(
+      to top,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(255, 255, 255, 0.07) 55%,
+      rgba(0, 0, 0, 0.14) 100%
+    );
+    box-shadow:
+      0 -1.5px 2.5px rgba(0, 0, 0, 0.38),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+
+  .cd-tab--tl,
+  .cd-tab--bl {
+    left: 24%;
+  }
+
+  .cd-tab--tr,
+  .cd-tab--br {
+    left: 69%;
+  }
+
+  /* Subtle right-edge thumb catch notch on the acrylic lid */
+  .cd-thumb-notch {
+    position: absolute;
+    right: 0;
+    top: 40%;
+    height: 20%;
+    width: 2.7%;
+    z-index: 8;
+    pointer-events: none;
+    border-radius: 2px 0 0 2px;
+    background: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.32),
+      rgba(255, 255, 255, 0.22) 55%,
+      rgba(0, 0, 0, 0.28)
+    );
+    box-shadow:
+      inset 1px 0 0 rgba(255, 255, 255, 0.24),
+      0 1px 0 rgba(255, 255, 255, 0.18),
+      0 -1px 0 rgba(0, 0, 0, 0.45);
+  }
+
+  /* Thick clear acrylic rim bevel refraction */
+  .cd-acrylic-bevel {
+    position: absolute;
+    inset: 0;
+    border-radius: 0 3px 3px 0;
+    z-index: 9;
+    pointer-events: none;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.36),
+      inset 0 2.5px 2px rgba(255, 255, 255, 0.1),
+      inset -1px 0 0 rgba(255, 255, 255, 0.24),
+      inset -3px 0 2px rgba(255, 255, 255, 0.06),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 -3px 2px rgba(0, 0, 0, 0.28);
+  }
+
+  /* Static glossy polystyrene reflection across the cover */
+  .cd-gloss-static {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        125deg,
+        rgba(255, 255, 255, 0.17) 0%,
+        rgba(255, 255, 255, 0.06) 22%,
+        rgba(255, 255, 255, 0) 44%,
+        rgba(255, 255, 255, 0) 76%,
+        rgba(255, 255, 255, 0.045) 100%
+      ),
+      linear-gradient(
+        118deg,
+        transparent 34%,
+        rgba(255, 255, 255, 0.065) 39%,
+        rgba(255, 255, 255, 0.015) 42%,
+        transparent 47%
+      );
+  }
+
+  /* Ultra-subtle polystyrene hairline micro-patina */
+  .cd-micro-patina {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    pointer-events: none;
+    opacity: 0.09;
+    mix-blend-mode: screen;
+  }
+
+  /* Dynamic pointer-tracking specular sheen */
+  .cd-gloss-dynamic {
+    position: absolute;
+    inset: 0;
+    z-index: 11;
+    pointer-events: none;
+    opacity: var(--glare-opacity, 0);
+    transition: opacity 0.35s ease;
+    background: radial-gradient(
+      circle at var(--glare-x, 32%) var(--glare-y, 22%),
+      rgba(255, 255, 255, 0.26) 0%,
+      rgba(255, 255, 255, 0.08) 26%,
+      rgba(255, 255, 255, 0.015) 48%,
+      transparent 66%
+    );
+    mix-blend-mode: screen;
+  }
+
+  /* Outer sharp clear polystyrene boundary */
+  .cd-outer-rim {
+    position: absolute;
+    inset: 0;
+    border-radius: 3px;
+    z-index: 12;
+    pointer-events: none;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-top-color: rgba(255, 255, 255, 0.28);
+    border-left-color: rgba(255, 255, 255, 0.24);
+  }
+
+  /* =========================================================
+     REAL 3D EXTRUDED 10mm JEWEL CASE SIDE WALLS
+     ========================================================= */
+  .cd-edge-left {
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    left: 0;
+    width: 16px;
+    transform-origin: left center;
+    transform: rotateY(90deg);
+    background: linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.28) 0%,
+      #1e202a 18%,
+      #13141b 82%,
+      rgba(255, 255, 255, 0.22) 100%
+    );
+    border-top: 1px solid rgba(255, 255, 255, 0.28);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 1px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .cd-edge-left-cap {
+    width: 100%;
+    height: 10px;
+    flex-shrink: 0;
+    background: linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.26),
+      rgba(255, 255, 255, 0.06) 50%,
+      rgba(0, 0, 0, 0.4)
+    );
+  }
+
+  .cd-edge-left-inlay {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    min-height: 0;
+  }
+
+  .cd-edge-left-bar {
+    width: 6px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--spine-bar, #a1a1aa);
+    flex-shrink: 0;
+  }
+
+  .cd-edge-left-text {
+    writing-mode: vertical-rl;
+    font-size: 7px;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    color: rgba(244, 244, 245, 0.72);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-height: 62%;
+  }
+
+  .cd-edge-left-cat {
+    writing-mode: vertical-rl;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 6px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    color: rgba(161, 161, 170, 0.65);
+    flex-shrink: 0;
+  }
+
+  /* Right opening edge: clear front acrylic lid + thin paper booklet edge + dark tray */
+  .cd-edge-right {
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    right: 0;
+    width: 16px;
+    transform-origin: right center;
+    transform: rotateY(-90deg);
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: stretch;
+    background: #121319;
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .cd-edge-right-lid {
+    width: 5px;
+    background: linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.44),
+      rgba(255, 255, 255, 0.16)
+    );
+    border-right: 1px solid rgba(0, 0, 0, 0.55);
+  }
+
+  .cd-edge-right-pages {
+    width: 3px;
+    background: linear-gradient(
+      to right,
+      rgba(235, 235, 240, 0.52),
+      rgba(180, 182, 190, 0.28)
+    );
+    border-right: 1px solid rgba(0, 0, 0, 0.65);
+  }
+
+  .cd-edge-right-tray {
+    flex: 1;
+    background: linear-gradient(
+      to right,
+      #22242e,
+      #14151c 65%,
+      rgba(255, 255, 255, 0.24) 100%
+    );
+  }
+
+  .cd-edge-top,
+  .cd-edge-bottom {
+    position: absolute;
+    left: 1px;
+    right: 1px;
+    height: 16px;
+    pointer-events: none;
+  }
+
+  .cd-edge-top {
+    top: 0;
+    transform-origin: center top;
+    transform: rotateX(-90deg);
+    background: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.28),
+      rgba(36, 38, 48, 0.92) 45%,
+      rgba(255, 255, 255, 0.14)
+    );
+  }
+
+  .cd-edge-bottom {
+    bottom: 0;
+    transform-origin: center bottom;
+    transform: rotateX(90deg);
+    background: linear-gradient(
+      to top,
+      rgba(255, 255, 255, 0.18),
+      rgba(16, 17, 22, 0.95) 55%,
+      rgba(0, 0, 0, 0.85)
+    );
+  }
+
+  /* =========================================================
+     INNER BACK OF LID (visible when hinged lid swings open)
+     ========================================================= */
+  .cd-lid-back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg) translateZ(1px);
+    backface-visibility: hidden;
+    border-radius: 3px 0 0 3px;
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      #181920 18%,
+      #101117 100%
+    );
+    padding: 2.6%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-right-color: rgba(0, 0, 0, 0.65);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 1px 0 0 rgba(255, 255, 255, 0.2),
+      inset -10px 0 18px rgba(0, 0, 0, 0.65),
+      0 14px 28px -8px rgba(0, 0, 0, 0.78);
+  }
+
+  .cd-liner-back {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background:
+      linear-gradient(
+        130deg,
+        rgba(255, 255, 255, 0.06) 0%,
+        transparent 35%,
+        transparent 100%
+      ),
+      linear-gradient(160deg, #17181f 0%, #0e0f14 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 1px;
+    padding: 10%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: rgba(255, 255, 255, 0.78);
+    box-shadow:
+      inset -6px 0 12px rgba(0, 0, 0, 0.45),
+      inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+  }
+
+  .cd-liner-kicker {
+    font-size: 0.58rem;
+    letter-spacing: 0.16em;
+    color: rgba(255, 255, 255, 0.42);
+    font-weight: 500;
+  }
+
+  .cd-liner-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: rgba(255, 255, 255, 0.94);
+  }
+
+  .cd-liner-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.74rem;
+    color: rgba(255, 255, 255, 0.58);
+  }
+
+  .cd-liner-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    white-space: nowrap;
+    font-size: 0.56rem;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.4);
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    padding-top: 0.55rem;
+  }
+
+  /* =========================================================
+     MOLDED TRAY INTERIOR & IRIDESCENT COMPACT DISC
+     ========================================================= */
+  .cd-tray {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 11.5%;
+    right: 0;
+    border-radius: 0 3px 3px 0;
+    background: linear-gradient(145deg, #1b1c22 0%, #101116 65%, #0c0d11 100%);
+    padding: 4.5%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    box-shadow:
+      inset 4px 0 12px rgba(0, 0, 0, 0.75),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      inset -1px 0 0 rgba(255, 255, 255, 0.1),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .cd-tray-well {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle at 50% 50%,
+      #0a0b0e 0%,
+      #14151b 78%,
+      #0b0c10 100%
+    );
+    box-shadow:
+      inset 0 3px 10px rgba(0, 0, 0, 0.9),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+      0 1px 0 rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* 4 molded finger-access corner recesses on real CD trays */
+  .cd-tray-cutout {
+    position: absolute;
+    width: 16%;
+    height: 16%;
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.04) 0%,
+      transparent 70%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    pointer-events: none;
+  }
+  .cd-tray-cutout--tl {
+    top: 2%;
+    left: 2%;
+  }
+  .cd-tray-cutout--tr {
+    top: 2%;
+    right: 2%;
+  }
+  .cd-tray-cutout--bl {
+    bottom: 2%;
+    left: 2%;
+  }
+  .cd-tray-cutout--br {
+    bottom: 2%;
+    right: 2%;
+  }
+
+  /* Physical Compact Disc */
+  .cd-disc {
+    position: relative;
+    width: 93%;
+    height: 93%;
+    border-radius: 9999px;
+    overflow: hidden;
+    background:
+      radial-gradient(
+        circle at 50% 50%,
+        transparent 0%,
+        transparent 28%,
+        rgba(255, 255, 255, 0.14) 28.5%,
+        rgba(200, 208, 220, 0.18) 31%,
+        rgba(24, 26, 32, 0.92) 32%,
+        rgba(20, 22, 28, 0.94) 94%,
+        rgba(215, 222, 232, 0.45) 98.5%,
+        rgba(255, 255, 255, 0.55) 100%
+      );
+    box-shadow:
+      0 2px 10px rgba(0, 0, 0, 0.85),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+      inset 0 0 0 3px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Optical rainbow diffraction sheen (subtle metallic iridescence) */
+  .cd-disc-sheen {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background:
+      conic-gradient(
+        from 20deg,
+        rgba(255, 255, 255, 0.24) 0deg,
+        rgba(120, 210, 255, 0.26) 28deg,
+        rgba(198, 132, 255, 0.22) 55deg,
+        rgba(255, 198, 130, 0.2) 82deg,
+        rgba(255, 255, 255, 0.08) 115deg,
+        rgba(110, 235, 215, 0.18) 152deg,
+        rgba(255, 255, 255, 0.28) 185deg,
+        rgba(244, 114, 182, 0.24) 216deg,
+        rgba(125, 185, 255, 0.25) 252deg,
+        rgba(255, 230, 155, 0.18) 288deg,
+        rgba(255, 255, 255, 0.06) 325deg,
+        rgba(255, 255, 255, 0.24) 360deg
+      );
+    mix-blend-mode: screen;
+    opacity: 0.84;
+    transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .cd-stage[data-open="true"] .cd-disc-sheen {
+    animation: cd-spin 18s linear infinite;
+  }
+
+  /* Fine concentric data-track micro-rings */
+  .cd-disc-grooves {
+    position: absolute;
+    inset: 3%;
+    border-radius: 9999px;
+    background: repeating-radial-gradient(
+      circle at center,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    mask-image: radial-gradient(
+      circle,
+      transparent 0%,
+      transparent 30%,
+      black 32%,
+      black 96%,
+      transparent 100%
+    );
+  }
+
+  /* Minimal silkscreened disc label ring */
+  .cd-disc-label {
+    position: absolute;
+    inset: 6%;
+    border-radius: 9999px;
+    border: 1px solid var(--disc-accent, rgba(244, 114, 182, 0.45));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10% 12%;
+    pointer-events: none;
+  }
+
+  .cd-disc-artist {
+    font-size: 0.5rem;
+    letter-spacing: 0.22em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.75);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  }
+
+  .cd-disc-cat,
+  .cd-disc-year {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.48rem;
+    letter-spacing: 0.14em;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.62);
+  }
+
+  .cd-disc-cat {
+    left: 8%;
+  }
+
+  .cd-disc-year {
+    right: 8%;
+  }
+
+  .cd-disc-title {
+    font-size: 0.54rem;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.85);
+    max-width: 72%;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  }
+
+  /* Mirror band & transparent polycarbonate clamping area */
+  .cd-disc-stacking-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 34%;
+    height: 34%;
+    transform: translate(-50%, -50%);
+    border-radius: 9999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.32);
+    box-shadow:
+      inset 0 0 0 2px rgba(0, 0, 0, 0.45),
+      0 0 0 1px rgba(0, 0, 0, 0.5);
+  }
+
+  .cd-disc-clamp {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 28%;
+    height: 28%;
+    transform: translate(-50%, -50%);
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(200, 210, 224, 0.14) 70%,
+      rgba(255, 255, 255, 0.25) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+
+  .cd-disc-hole {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 15%;
+    height: 15%;
+    transform: translate(-50%, -50%);
+    border-radius: 9999px;
+    background: #0c0d11;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  /* Molded 12-tooth center rosette spindle */
+  .cd-spindle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14.5%;
+    height: 14.5%;
+    transform: translate(-50%, -50%);
+    border-radius: 9999px;
+    background: #17181f;
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.85),
+      inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cd-spindle-teeth {
+    position: absolute;
+    inset: 1px;
+    border-radius: 9999px;
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgba(255, 255, 255, 0.22) 0deg 14deg,
+      rgba(0, 0, 0, 0.72) 14deg 30deg
+    );
+    mask-image: radial-gradient(
+      circle,
+      transparent 0%,
+      transparent 38%,
+      black 40%,
+      black 100%
+    );
+  }
+
+  .cd-spindle-core {
+    width: 44%;
+    height: 44%;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 35% 35%, #2a2c36, #0d0e13);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  @keyframes cd-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cd-stage {
+      --lift: 0px !important;
+    }
+
+    .cd-body,
+    .cd-lid,
+    .cd-contact-shadow {
+      transition-duration: 0.15s;
+    }
+
+    .cd-stage[data-open="true"] .cd-disc-sheen {
+      animation: none;
+    }
+  }
+</style>
