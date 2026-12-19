@@ -412,64 +412,64 @@ export default function CdFlow(props: CdFlowProps) {
           <canvas ref={canvasRef} class="block h-full w-full" />
         </div>
 
-        {/* Active release details */}
+        {/* Minimal caption when closed; interactive tracklist reveals when the CD case is opened */}
         <Show when={activeAlbum()}>
           {(album) => (
-            <div class="mt-4 grid grid-cols-1 gap-8 border-t border-white/10 pt-8 lg:grid-cols-12 lg:items-start lg:gap-10">
-              <div class="lg:col-span-5">
-                <h3 class="text-3xl font-semibold leading-tight text-white">
-                  {album().title}
-                </h3>
-                <div class="mt-2 text-base font-medium text-zinc-300">
-                  {album().genre.join(", ")} ·{" "}
-                  <span class="font-normal text-zinc-400">
-                    {formatDate(album().date)}
-                  </span>
-                </div>
-                <Show when={album().description.length > 0}>
-                  <p class="mt-4 max-w-[48ch] text-sm leading-relaxed text-zinc-300 sm:text-base">
-                    {album().description}
-                  </p>
-                </Show>
-                <a
-                  href={`/music/${album().id}`}
-                  class="mt-6 inline-flex items-center gap-2 text-base font-medium text-pink-400 transition-colors hover:text-pink-300"
-                >
-                  Full release page →
-                </a>
+            <div class="mx-auto mt-4 max-w-2xl text-center">
+              <a
+                href={`/music/${album().id}`}
+                class="inline-block text-2xl font-semibold text-white transition-colors hover:text-pink-300 sm:text-3xl"
+              >
+                {album().title}
+              </a>
+              <div class="mt-1 text-base font-medium text-zinc-300">
+                {album().genre.join(", ")}
+              </div>
+              <div class="mt-0.5 text-sm text-zinc-400">
+                {formatDate(album().date)}
               </div>
 
-              <div class="lg:col-span-7">
-                <ol class="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-                  <For each={album().tracklist.slice(0, 8)}>
-                    {(track, i) => (
-                      <li class="flex items-baseline justify-between gap-3 border-b border-white/[0.06] py-2.5 text-sm">
-                        <a
-                          href={track.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="truncate text-zinc-200 transition-colors hover:text-pink-300"
-                        >
-                          <span class="mr-2 font-mono text-xs text-zinc-500">
-                            {String(i() + 1).padStart(2, "0")}
+              <Show when={open()}>
+                <div class="mt-7 border-t border-white/10 pt-6 text-left">
+                  <Show when={album().description.length > 0}>
+                    <p class="mb-5 text-sm leading-relaxed text-zinc-300">
+                      {album().description}
+                    </p>
+                  </Show>
+
+                  <ol class="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+                    <For each={album().tracklist}>
+                      {(track, i) => (
+                        <li class="flex items-baseline justify-between gap-3 border-b border-white/[0.06] py-2 text-sm">
+                          <a
+                            href={track.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="truncate text-zinc-200 transition-colors hover:text-pink-300"
+                          >
+                            <span class="mr-2 font-mono text-xs text-zinc-500">
+                              {String(i() + 1).padStart(2, "0")}
+                            </span>
+                            {track.name}
+                          </a>
+                          <span class="shrink-0 font-mono text-xs text-zinc-500">
+                            {track.length}
                           </span>
-                          {track.name}
-                        </a>
-                        <span class="shrink-0 font-mono text-xs text-zinc-500">
-                          {track.length}
-                        </span>
-                      </li>
-                    )}
-                  </For>
-                </ol>
-                <Show when={album().tracklist.length > 8}>
-                  <div class="mt-2.5 text-xs text-zinc-500">
-                    +{album().tracklist.length - 8} more{" "}
-                    {album().tracklist.length - 8 === 1 ? "track" : "tracks"} on
-                    full release page
+                        </li>
+                      )}
+                    </For>
+                  </ol>
+
+                  <div class="mt-5 flex justify-end">
+                    <a
+                      href={`/music/${album().id}`}
+                      class="text-sm font-medium text-pink-400 transition-colors hover:text-pink-300"
+                    >
+                      Full release page →
+                    </a>
                   </div>
-                </Show>
-              </div>
+                </div>
+              </Show>
             </div>
           )}
         </Show>

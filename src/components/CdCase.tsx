@@ -7,6 +7,7 @@ export interface CdCaseProps {
   id: string;
   title: string;
   date: string;
+  tracklist?: { name: string; length: string }[];
   openable?: boolean;
 }
 
