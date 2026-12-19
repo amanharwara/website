@@ -331,13 +331,14 @@ const initialIndex = Math.min(2, albums.length - 1);
 
     function applyPositions(pos: number) {
       const w = window.innerWidth;
-      // When opened (~90% lid swing on a straight tray), center the open spread in front
-      // while neighboring CDs stay calmly in place and recede into shadow
-      const openCenterShift = w >= 1024 ? 114 : w >= 640 ? 100 : 54;
+      // When opened (~80-90% lid swing at -142deg on a straight tray), center the open spread
+      // cleanly while neighboring CDs stay in place and fade smoothly into the background
+      const openCenterShift = w >= 1024 ? 104 : w >= 640 ? 92 : 52;
       const openActiveScale = w >= 640 ? 1 : 0.68;
 
       for (let i = 0; i < items.length; i++) {
         const item = items[i];
+        const cdStage = cdStages[i];
         const delta = i - pos;
         const abs = Math.abs(delta);
         const sign = delta < 0 ? -1 : delta > 0 ? 1 : 0;
@@ -347,6 +348,10 @@ const initialIndex = Math.min(2, albums.length - 1);
           item.style.pointerEvents = "none";
           item.style.transform = `translate3d(calc(-50% + ${(sign * stepsX[4]).toFixed(1)}px), -44%, -280px) rotateY(${(-sign * 56).toFixed(2)}deg) scale(0.54)`;
           item.style.zIndex = "1";
+          if (cdStage) {
+            cdStage.style.setProperty("--lid-angle", "0deg");
+            cdStage.dataset.lidPast90 = "false";
+          }
           continue;
         }
 
@@ -357,21 +362,29 @@ const initialIndex = Math.min(2, albums.length - 1);
         const rotX = lerpKeyframes(ROT_X_KEYS, abs, true);
         let scale = lerpKeyframes(SCALE_KEYS, abs, true);
         let dim = lerpKeyframes(DIM_KEYS, abs, false);
-        const opacity = abs > 3.15 ? Math.max(0, 1 - (abs - 3.15) / 0.8) : 1;
+        let opacity = abs > 3.15 ? Math.max(0, 1 - (abs - 3.15) / 0.8) : 1;
 
+        let lidAngle = 0;
         if (openAmount > 0.001) {
           if (abs < 0.5) {
             const centerWeight = 1 - abs * 2;
             const t = openAmount * centerWeight;
             x += openCenterShift * t;
-            z += 48 * t;
+            z += 44 * t;
             scale *= 1 - (1 - openActiveScale) * t;
+            lidAngle = -142 * t;
           } else {
-            // Leave neighbors calmly in place horizontally — just recede gently deeper & darker
-            z -= 95 * openAmount;
+            // Keep neighbors calmly in place horizontally and gently fade them out behind the open case
+            z -= 120 * openAmount;
             scale *= 1 - 0.06 * openAmount;
-            dim = Math.min(0.88, dim + 0.45 * openAmount);
+            dim = Math.min(0.92, dim + 0.55 * openAmount);
+            opacity *= Math.max(0.1, 1 - 0.88 * openAmount);
           }
+        }
+
+        if (cdStage) {
+          cdStage.style.setProperty("--lid-angle", `${lidAngle.toFixed(2)}deg`);
+          cdStage.dataset.lidPast90 = lidAngle <= -90 ? "true" : "false";
         }
 
         item.style.transform = `translate3d(calc(-50% + ${x.toFixed(2)}px), ${yPct.toFixed(2)}%, ${z.toFixed(2)}px) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
@@ -723,7 +736,7 @@ const initialIndex = Math.min(2, albums.length - 1);
     height: 315px;
     overflow-x: clip;
     overflow-y: visible;
-    perspective: 1450px;
+    perspective: 1120px;
     perspective-origin: 50% 48%;
     user-select: none;
     touch-action: pan-y;
@@ -780,8 +793,8 @@ const initialIndex = Math.min(2, albums.length - 1);
     outline: none;
   }
 
-  .cd-flow-item:focus-visible .cd-flow-case-holder {
-    outline: 2px solid rgb(244 114 182);
+  .cd-flow-item:focus-visible:not(.is-case-open) .cd-flow-case-holder {
+    outline: 2px solid rgb(244 114 182 / 0.55);
     outline-offset: 8px;
     border-radius: 4px;
   }
@@ -796,7 +809,11 @@ const initialIndex = Math.min(2, albums.length - 1);
     perspective: none;
   }
 
-  /* Inside CdFlow, positioning & scaling of the opened 2-panel spread is handled by the flow layout */
+  /* Inside CdFlow, lid rotation and tray centering are driven frame-locked by the rAF loop */
+  .cd-flow-case-holder :global(.cd-lid) {
+    transition: none;
+  }
+
   .cd-flow-case-holder :global(.cd-stage[data-open="true"] .cd-body) {
     transform: none;
   }
