@@ -1,7 +1,7 @@
 import { For, Show, createMemo, createSignal, onCleanup, onMount } from "solid-js";
 import * as THREE from "three";
 import { createCdCaseObject, createStudioLights, type CdCaseObject } from "./cd-mesh";
-import { computeFlowPose3D } from "./cd-flow-math";
+import { computeFlowPose3D, shortestDelta, wrapIndex } from "./cd-flow-math";
 
 export interface MusicAlbum {
   id: string;
@@ -17,7 +17,7 @@ interface CdFlowProps {
 }
 
 export default function CdFlow(props: CdFlowProps) {
-  const maxIndex = () => Math.max(0, props.items.length - 1);
+  const count = () => props.items.length;
   const initialIndex = Math.min(2, props.items.length - 1);
 
   const [activeIndex, setActiveIndex] = createSignal(initialIndex);
@@ -51,20 +51,24 @@ export default function CdFlow(props: CdFlowProps) {
   let snapTimer: number | undefined;
   let wheelCarry = 0;
 
-  function goTo(index: number) {
-    const clamped = Math.max(0, Math.min(maxIndex(), index));
-    if (clamped !== activeIndex() && open()) {
+  function stepBy(delta: number) {
+    if (delta !== 0 && open()) {
       setOpen(false);
       targetOpen = 0;
     }
-    targetPos = clamped;
+    targetPos = Math.round(targetPos) + delta;
+  }
+
+  function goToIndex(index: number) {
+    const step = shortestDelta(index, Math.round(targetPos), count());
+    stepBy(step);
   }
 
   function toggleOpen() {
     const next = !open();
     setOpen(next);
     targetOpen = next ? 1 : 0;
-    targetPos = activeIndex();
+    targetPos = Math.round(currentPos);
     if (next) {
       pointerRx = 0;
       pointerRy = 0;
@@ -151,10 +155,10 @@ export default function CdFlow(props: CdFlowProps) {
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (e.key === "ArrowRight") {
         e.preventDefault();
-        goTo(Math.round(targetPos) + 1);
+        stepBy(1);
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
-        goTo(Math.round(targetPos) - 1);
+        stepBy(-1);
       }
     };
 
@@ -163,14 +167,9 @@ export default function CdFlow(props: CdFlowProps) {
       const raw = isHoriz ? e.deltaX : e.deltaY;
       if (Math.abs(raw) < 0.5) return;
 
-      const dir = raw > 0 ? 1 : -1;
-      const atStart = targetPos <= 0.01 && currentPos <= 0.05 && dir < 0;
-      const atEnd =
-        targetPos >= maxIndex() - 0.01 && currentPos >= maxIndex() - 0.05 && dir > 0;
-      if (!isHoriz && (atStart || atEnd)) return;
-
       e.preventDefault();
 
+      const dir = raw > 0 ? 1 : -1;
       const scale = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 240 : 1;
       const px = raw * scale;
       const discreteWheel =
@@ -180,7 +179,7 @@ export default function CdFlow(props: CdFlowProps) {
 
       if (discreteWheel) {
         wheelCarry = 0;
-        goTo(Math.round(targetPos) + dir);
+        stepBy(dir);
         return;
       }
 
@@ -190,20 +189,17 @@ export default function CdFlow(props: CdFlowProps) {
       }
 
       const pxPerCard = compact ? 165 : 220;
-      targetPos = Math.max(0, Math.min(maxIndex(), targetPos + px / pxPerCard));
+      targetPos += px / pxPerCard;
       wheelCarry += px;
 
       window.clearTimeout(snapTimer);
       snapTimer = window.setTimeout(() => {
         let snapped = Math.round(targetPos);
-        if (snapped === activeIndex() && Math.abs(wheelCarry) > 28) {
-          snapped = Math.max(
-            0,
-            Math.min(maxIndex(), activeIndex() + (wheelCarry > 0 ? 1 : -1))
-          );
+        if (snapped === Math.round(currentPos) && Math.abs(wheelCarry) > 28) {
+          snapped += wheelCarry > 0 ? 1 : -1;
         }
         wheelCarry = 0;
-        goTo(snapped);
+        targetPos = snapped;
       }, 120);
     };
 
@@ -238,10 +234,7 @@ export default function CdFlow(props: CdFlowProps) {
         dragVelocity = (e.clientX - dragLastX) / Math.max(1, now - dragLastTime);
         dragLastX = e.clientX;
         dragLastTime = now;
-        targetPos = Math.max(
-          -0.25,
-          Math.min(maxIndex() + 0.25, dragStartPos - dx / (compact ? 185 : 250))
-        );
+        targetPos = dragStartPos - dx / (compact ? 185 : 250);
         return;
       }
 
@@ -277,7 +270,7 @@ export default function CdFlow(props: CdFlowProps) {
       isDragging = false;
       if (dragMoved) {
         suppressClickUntil = Date.now() + 260;
-        goTo(Math.round(targetPos - dragVelocity * 0.45));
+        targetPos = Math.round(targetPos - dragVelocity * 0.45);
       }
       dragMoved = false;
     };
@@ -286,8 +279,9 @@ export default function CdFlow(props: CdFlowProps) {
       if (Date.now() < suppressClickUntil) return;
       const hit = pickCdAt(e.clientX, e.clientY);
       if (hit === null) return;
-      if (hit !== activeIndex() || Math.abs(currentPos - hit) > 0.15) {
-        goTo(hit);
+      const delta = shortestDelta(hit, currentPos, count());
+      if (hit !== activeIndex() || Math.abs(delta) > 0.15) {
+        goToIndex(hit);
       } else {
         toggleOpen();
       }
@@ -318,7 +312,7 @@ export default function CdFlow(props: CdFlowProps) {
       currentRx += (pointerRx - currentRx) * tiltDamp;
       currentRy += (pointerRy - currentRy) * tiltDamp;
 
-      const nearest = Math.max(0, Math.min(maxIndex(), Math.round(currentPos)));
+      const nearest = wrapIndex(currentPos, cases.length);
       if (nearest !== activeIndex()) {
         setActiveIndex(nearest);
         if (open()) {
@@ -330,14 +324,15 @@ export default function CdFlow(props: CdFlowProps) {
       const hovered = hoveredIndex();
       for (let i = 0; i < cases.length; i++) {
         const cd = cases[i];
-        const pose = computeFlowPose3D(i - currentPos, currentOpen, compact);
+        const delta = shortestDelta(i, currentPos, cases.length);
+        const pose = computeFlowPose3D(delta, currentOpen, compact);
         cd.root.visible = pose.visible;
         if (!pose.visible) continue;
 
         const wantLift = hovered === i && i !== nearest && currentOpen < 0.1 ? 0.09 : 0;
         hoverLift[i] += (wantLift - hoverLift[i]) * tiltDamp;
 
-        const isFocused = i === nearest && Math.abs(i - currentPos) < 0.2;
+        const isFocused = i === nearest && Math.abs(delta) < 0.2;
         const tiltWeight = isFocused ? Math.max(0, 1 - currentOpen * 2) : 0;
 
         cd.root.position.set(pose.x, pose.y + hoverLift[i], pose.z);
@@ -413,9 +408,8 @@ export default function CdFlow(props: CdFlowProps) {
           <button
             type="button"
             aria-label="Previous album"
-            disabled={activeIndex() === 0}
-            onClick={() => goTo(Math.round(targetPos) - 1)}
-            class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-white/12 bg-white/[0.03] text-zinc-300 transition-colors hover:bg-white/[0.09] hover:text-white disabled:cursor-default disabled:opacity-30"
+            onClick={() => stepBy(-1)}
+            class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-white/12 bg-white/[0.03] text-zinc-300 transition-colors hover:bg-white/[0.09] hover:text-white"
           >
             ‹
           </button>
@@ -428,7 +422,7 @@ export default function CdFlow(props: CdFlowProps) {
                   role="tab"
                   aria-label={`Select ${album.title}`}
                   aria-selected={index() === activeIndex()}
-                  onClick={() => goTo(index())}
+                  onClick={() => goToIndex(index())}
                   class={`h-[7px] cursor-pointer rounded-full transition-all duration-200 ${
                     index() === activeIndex()
                       ? "w-5 bg-pink-400"
@@ -442,9 +436,8 @@ export default function CdFlow(props: CdFlowProps) {
           <button
             type="button"
             aria-label="Next album"
-            disabled={activeIndex() === maxIndex()}
-            onClick={() => goTo(Math.round(targetPos) + 1)}
-            class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-white/12 bg-white/[0.03] text-zinc-300 transition-colors hover:bg-white/[0.09] hover:text-white disabled:cursor-default disabled:opacity-30"
+            onClick={() => stepBy(1)}
+            class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-white/12 bg-white/[0.03] text-zinc-300 transition-colors hover:bg-white/[0.09] hover:text-white"
           >
             ›
           </button>

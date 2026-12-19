@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { OPEN_LID_RAD, computeFlowPose3D } from "./cd-flow-math.ts";
+import {
+  OPEN_LID_RAD,
+  computeFlowPose3D,
+  shortestDelta,
+  wrapIndex,
+} from "./cd-flow-math.ts";
 
 test("focused closed CD is straight-on, centered, and full brightness", () => {
   const pose = computeFlowPose3D(0, 0, false);
@@ -33,4 +38,13 @@ test("opening focused CD swings lid to OPEN_LID_RAD on straight tray and recedes
   assert.ok(center.x > 0);
   assert.ok(neighbor.z < -1);
   assert.ok(neighbor.dim > 0.8);
+});
+
+test("revolving helpers wrap cleanly across start/end seam without visible pop", () => {
+  assert.equal(wrapIndex(-1, 8), 7);
+  assert.equal(wrapIndex(8, 8), 0);
+  assert.equal(shortestDelta(7, 0, 8), -1);
+  assert.equal(shortestDelta(0, 7, 8), 1);
+  // Item crossing the seam behind the back (|delta| >= 3.8) is already hidden
+  assert.equal(computeFlowPose3D(3.8, 0, false).visible, false);
 });

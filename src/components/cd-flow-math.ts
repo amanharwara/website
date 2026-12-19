@@ -19,6 +19,18 @@ const DIM_KEYS = [0, 0.28, 0.52, 0.74, 1];
 
 export const OPEN_LID_RAD = -2.38; // ~-136deg: clearly open (~85-90%) without laying flat
 
+export function wrapIndex(index: number, count: number): number {
+  if (count <= 0) return 0;
+  return ((Math.round(index) % count) + count) % count;
+}
+
+export function shortestDelta(index: number, pos: number, count: number): number {
+  if (count <= 0) return 0;
+  let d = (((index - pos) % count) + count) % count;
+  if (d > count / 2) d -= count;
+  return d === 0 ? 0 : d;
+}
+
 function lerpKeys(keys: number[], abs: number, smoothFirst: boolean): number {
   if (abs <= 0) return keys[0];
   if (abs >= 4) return keys[4];
