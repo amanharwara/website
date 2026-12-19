@@ -2,21 +2,27 @@
 import Layout from "../../layouts/Layout.astro";
 import Grid from "../../layouts/Grid.astro";
 import Header from "../../components/Header.astro";
-import CdFlow from "../../components/CdFlow.astro";
+import CdFlow from "../../components/CdFlow";
 
 import { getCollection } from "astro:content";
-import { enrichMusicCollection } from "../../utils/music";
 
-const rawMusic = await getCollection("music");
-const albums = enrichMusicCollection(rawMusic);
+const music = (await getCollection("music"))
+  .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime())
+  .map((entry) => ({
+    id: entry.id,
+    title: entry.data.title,
+    date: entry.data.date,
+    genre: entry.data.genre,
+    description: entry.data.description,
+    tracklist: entry.data.tracklist,
+  }));
 ---
 
 <Layout title="Music | Aman Harwara">
   <Grid>
     <Header />
-
     <div class="order-3 col-span-2 sm:col-span-4 lg:col-span-6">
-      <CdFlow albums={albums} />
+      <CdFlow client:load items={music} />
     </div>
   </Grid>
 </Layout>

@@ -2,29 +2,26 @@
 import Layout from "../../layouts/Layout.astro";
 import Grid from "../../layouts/Grid.astro";
 import Header from "../../components/Header.astro";
-import { getCollection } from "astro:content";
+import { type CollectionEntry, getCollection } from "astro:content";
 import Bandcamp from "../../icons/Bandcamp.astro";
 import Spotify from "../../icons/Spotify.astro";
 import AppleMusic from "../../icons/AppleMusic.astro";
 import Magnet from "../../icons/Magnet.astro";
 import Play from "../../icons/Play.astro";
-import CdCase from "../../components/CdCase.astro";
-import CdCaseCard from "../../components/CdCaseCard.astro";
+import MusicItem from "../../components/MusicItem.astro";
+import CdCase from "../../components/CdCase";
 import LinkButton from "../../components/LinkButton.astro";
-import { enrichMusicCollection, type EnrichedAlbum } from "../../utils/music";
 
 export async function getStaticPaths() {
   const music = await getCollection("music");
-  const enriched = enrichMusicCollection(music);
-
-  return enriched.map((album) => ({
+  return music.map((item) => ({
     params: {
-      id: album.entry.id,
+      id: item.id,
     },
     props: {
-      album,
-      suggestions: enriched
-        .filter((suggestion) => suggestion.entry.id !== album.entry.id)
+      item,
+      suggestions: music
+        .filter((suggestion) => suggestion.id !== item.id)
         .sort(() => Math.random() - 0.5)
         .slice(0, 3),
     },
@@ -32,12 +29,11 @@ export async function getStaticPaths() {
 }
 
 interface Props {
-  album: EnrichedAlbum;
-  suggestions: EnrichedAlbum[];
+  item: CollectionEntry<"music">;
+  suggestions: CollectionEntry<"music">[];
 }
 
-const { album, suggestions } = Astro.props;
-const item = album.entry;
+const { item, suggestions } = Astro.props;
 ---
 
 <Layout title={`${item.data.title} | Aman Harwara`}>
@@ -47,33 +43,18 @@ const item = album.entry;
         Music
       </h2>
     </Header>
-    <div class="order-3 col-span-2" data-cd-interactive-group>
-      <div class="mb-8">
-        <CdCase album={album} openable show3dEdges loadImageEager size="hero" />
-      </div>
-      <div class="relative z-20 mb-10 flex items-center justify-between gap-3">
-        <button
-          type="button"
-          data-cd-toggle
-          aria-expanded="false"
-          class="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-sm font-medium text-zinc-200 transition-colors hover:border-white/25 hover:bg-white/[0.08] hover:text-white focus-visible:outline-2 focus-visible:outline-pink-400"
-        >
-          <svg
-            class="h-4 w-4 text-pink-400"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            aria-hidden="true"
-          >
-            <circle cx="8" cy="8" r="6"></circle>
-            <circle cx="8" cy="8" r="2"></circle>
-          </svg>
-          <span data-cd-toggle-label>Open case</span>
-        </button>
-        <span class="font-mono text-xs tracking-widest text-zinc-400">
-          {album.catalogNo} · {album.totalDuration}
-        </span>
+    <div class="order-3 col-span-2">
+      <div class="mb-10">
+        <CdCase
+          client:load
+          id={item.id}
+          title={item.data.title}
+          date={item.data.date}
+          openable
+          showToggle
+          show3dEdges
+          eager
+        />
       </div>
       <LinkButton
         class="font-medium text-xl gap-4"
@@ -131,7 +112,11 @@ const item = album.entry;
       </div>
       <div class="text-xl font-medium mb-1">{item.data.genre.join(", ")}</div>
       <div class="text-lg font-medium text-zinc-300">
-        {album.formattedDate}
+        {
+          new Date(item.data.date).toLocaleDateString(undefined, {
+            dateStyle: "long",
+          })
+        }
       </div>
       {
         !!item.data.description.length && (
@@ -155,16 +140,12 @@ const item = album.entry;
         }
       </div>
     </div>
-    <div class="order-5 col-span-2 sm:col-span-4 lg:col-span-6">
+    <div class="order-5 col-span-2 sm:col-span-4 lg:col-span-5">
       <div class="text-3xl font-semibold mb-8">Other music</div>
       <div
-        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 lg:gap-12"
+        class="grid grid-cols-1 sm:grid-cols-2 gap-10 lg:grid-cols-[repeat(auto-fit,_minmax(10vw,1fr))] lg:gap-14"
       >
-        {
-          suggestions.map((suggestion) => (
-            <CdCaseCard album={suggestion} size="compact" />
-          ))
-        }
+        {suggestions.map((suggestion) => <MusicItem item={suggestion} />)}
       </div>
     </div>
   </Grid>
