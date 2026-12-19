@@ -567,12 +567,16 @@ const { title, genre } = entry.data;
   }
 
   .cd-stage[data-open="true"] .cd-lid {
-    transform: rotateY(-158deg);
+    transform: rotateY(-128deg);
   }
 
-  /* Outside CdFlow (e.g. album detail page), fit the opened 2-panel spread cleanly inside its column */
+  /* Outside CdFlow (e.g. album detail page), show a natural 3D open V-angle inside its column */
   .cd-stage[data-open="true"] .cd-body {
-    transform: translateX(42%) scale(0.58);
+    transform: translateX(30%) rotateY(-16deg) rotateX(4deg) scale(0.66);
+  }
+
+  .cd-stage[data-open="true"] .cd-outer-rim {
+    opacity: 0;
   }
 
   .cd-lid-front {
@@ -586,7 +590,16 @@ const { title, genre } = entry.data;
       rgba(20, 22, 28, 0.92) 15%,
       rgba(14, 15, 20, 0.96) 100%
     );
+    transform: translateZ(1.5px);
+    -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
+    transition: opacity 0.14s ease 0.24s;
+  }
+
+  .cd-stage[data-open="true"] .cd-lid-front {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s ease 0.18s;
   }
 
   .cd-lid-front::after {
@@ -824,6 +837,7 @@ const { title, genre } = entry.data;
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-top-color: rgba(255, 255, 255, 0.28);
     border-left-color: rgba(255, 255, 255, 0.24);
+    transition: opacity 0.25s ease;
   }
 
   /* =========================================================
@@ -996,8 +1010,11 @@ const { title, genre } = entry.data;
   .cd-lid-back {
     position: absolute;
     inset: 0;
-    transform: rotateY(180deg) translateZ(1px);
+    transform: rotateY(180deg) translateZ(1.5px);
+    -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.12s ease 0.14s;
     border-radius: 3px 0 0 3px;
     background: linear-gradient(
       145deg,
@@ -1013,6 +1030,11 @@ const { title, genre } = entry.data;
       inset 1px 0 0 rgba(255, 255, 255, 0.2),
       inset -10px 0 18px rgba(0, 0, 0, 0.65),
       0 14px 28px -8px rgba(0, 0, 0, 0.78);
+  }
+
+  .cd-stage[data-open="true"] .cd-lid-back {
+    opacity: 1;
+    transition: opacity 0.16s ease 0.2s;
   }
 
   .cd-liner-back {
