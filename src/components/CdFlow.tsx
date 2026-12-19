@@ -395,7 +395,16 @@ export default function CdFlow(props: CdFlowProps) {
       >
         <div
           ref={stageRef}
-          class="relative h-[320px] w-full select-none touch-pan-y sm:h-[370px] lg:h-[410px]"
+          tabIndex={0}
+          role="region"
+          aria-label={`Music releases carousel, currently showing ${activeAlbum()?.title ?? ""}`}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggleOpen();
+            }
+          }}
+          class="relative h-[320px] w-full select-none touch-pan-y focus:outline-none sm:h-[370px] lg:h-[410px]"
           style={{
             cursor: hoveredIndex() !== null ? "pointer" : "grab",
           }}
@@ -403,59 +412,10 @@ export default function CdFlow(props: CdFlowProps) {
           <canvas ref={canvasRef} class="block h-full w-full" />
         </div>
 
-        {/* Compact navigation & Open case controls */}
-        <div class="relative z-20 mt-2 flex flex-wrap items-center justify-center gap-3">
-          <button
-            type="button"
-            aria-label="Previous album"
-            onClick={() => stepBy(-1)}
-            class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-white/12 bg-white/[0.03] text-zinc-300 transition-colors hover:bg-white/[0.09] hover:text-white"
-          >
-            ‹
-          </button>
-
-          <div class="inline-flex items-center gap-2 px-1" role="tablist" aria-label="Albums">
-            <For each={props.items}>
-              {(album, index) => (
-                <button
-                  type="button"
-                  role="tab"
-                  aria-label={`Select ${album.title}`}
-                  aria-selected={index() === activeIndex()}
-                  onClick={() => goToIndex(index())}
-                  class={`h-[7px] cursor-pointer rounded-full transition-all duration-200 ${
-                    index() === activeIndex()
-                      ? "w-5 bg-pink-400"
-                      : "w-[7px] bg-white/20 hover:bg-white/45"
-                  }`}
-                />
-              )}
-            </For>
-          </div>
-
-          <button
-            type="button"
-            aria-label="Next album"
-            onClick={() => stepBy(1)}
-            class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-white/12 bg-white/[0.03] text-zinc-300 transition-colors hover:bg-white/[0.09] hover:text-white"
-          >
-            ›
-          </button>
-
-          <button
-            type="button"
-            aria-expanded={open()}
-            onClick={toggleOpen}
-            class="ml-1 inline-flex cursor-pointer items-center gap-2 rounded-sm border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-white/25 hover:bg-white/[0.08] hover:text-white"
-          >
-            {open() ? "Close case" : "Open case"}
-          </button>
-        </div>
-
         {/* Active release details */}
         <Show when={activeAlbum()}>
           {(album) => (
-            <div class="mt-8 grid grid-cols-1 gap-8 border-t border-white/10 pt-8 lg:grid-cols-12 lg:items-start lg:gap-10">
+            <div class="mt-4 grid grid-cols-1 gap-8 border-t border-white/10 pt-8 lg:grid-cols-12 lg:items-start lg:gap-10">
               <div class="lg:col-span-5">
                 <h3 class="text-3xl font-semibold leading-tight text-white">
                   {album().title}
