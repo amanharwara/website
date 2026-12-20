@@ -43,6 +43,7 @@ export default function CdFlow(props: CdFlowProps) {
   const activeAlbum = createMemo(() => props.items[activeIndex()]);
 
   let stageRef: HTMLDivElement | undefined;
+  let tracklistRef: HTMLOListElement | undefined;
   let canvasHostRef: HTMLDivElement | undefined;
   let outgoingCoverRef: HTMLImageElement | undefined;
   let titleRef: HTMLAnchorElement | undefined;
@@ -234,23 +235,30 @@ export default function CdFlow(props: CdFlowProps) {
           return;
         }
 
-        // Only handle carousel arrow keys when closed and focus is on the stage or document body
-        if (open()) return;
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
         const target = e.target as HTMLElement | null;
         const allowedFocus =
           !target ||
           target === document.body ||
           target === document.documentElement ||
-          stageRef?.contains(target);
+          stageRef?.contains(target) ||
+          (open() && target.closest("[data-cd-tracklist], [data-cd-caption]"));
         if (!allowedFocus) return;
 
-        if (e.key === "ArrowRight") {
-          e.preventDefault();
-          stepBy(1);
-        } else if (e.key === "ArrowLeft") {
-          e.preventDefault();
-          stepBy(-1);
+        e.preventDefault();
+        const direction = e.key === "ArrowRight" ? 1 : -1;
+        if (!open()) {
+          stepBy(direction);
+          return;
         }
+
+        // Swap discs in place. Sliding through intermediate poses would close the case.
+        if (tracklistRef?.contains(target)) stageRef?.focus({ preventScroll: true });
+        const next = wrapIndex(activeIndex() + direction, count());
+        currentPos = targetPos = next;
+        setActiveIndex(next);
+        tracklistRef?.scrollTo(0, 0);
+        requestRender();
       };
 
       const onWheel = (e: WheelEvent) => {
@@ -681,7 +689,7 @@ export default function CdFlow(props: CdFlowProps) {
             aria-expanded={open()}
             aria-label={
               open()
-                ? `${activeAlbum()?.title ?? ""} disc and tracklist open. Press Enter or Escape to close.`
+                ? `${activeAlbum()?.title ?? ""} disc and tracklist open. Use Left and Right arrows to browse, Enter or Escape to close.`
                 : `Music releases carousel, currently showing ${activeAlbum()?.title ?? ""}. Use Left and Right arrows to browse, Enter to open.`
             }
             onKeyDown={(e) => {
@@ -738,6 +746,7 @@ export default function CdFlow(props: CdFlowProps) {
                 }}
               >
                 <ol
+                  ref={tracklistRef}
                   class="max-h-[340px] overflow-y-auto pr-2 lg:max-h-[min(460px,calc(64vh-72px))]"
                   style={{
                     "scrollbar-width": "thin",
@@ -781,7 +790,7 @@ export default function CdFlow(props: CdFlowProps) {
         {/* Minimal caption: name, genre, and date */}
         <Show when={activeAlbum()}>
           {(album) => (
-            <div data-cd-caption="" class="mt-4 text-center">
+            <div data-cd-caption="" aria-live="polite" class="mt-4 text-center">
               <a
                 ref={titleRef}
                 href={`/music/${album().id}`}
