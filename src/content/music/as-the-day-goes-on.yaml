@@ -8,24 +8,31 @@ tracklist:
   - name: Dawn
     link: https://open.spotify.com/track/555SVxzlN9kkexWXirK160
     length: "2:14"
-  - name: Morning
+    waveform: "258dijjnpxrjkprxlnmsqtknlqrrmmnnusmmqsxunkooqjiknnqikkorxlhknqskjnorqljnpsnmmpsvlmjxuznlnqrvne20"
+  - name: Sunrise
     link: https://open.spotify.com/track/45Y94ZaMuzVEapW27RNhPA
     length: "2:24"
-  - name: Sunrise
+    waveform: "nonmmoonommnnonnmnooonlnoooolnogtzzzxvyzzyywyzyyywxzyzzwwyyzyxvyzzyxvyzzyyvyzzzywxzzyywwzyypgb86"
+  - name: Morning
     link: https://open.spotify.com/track/4kZUnu4jjYGQWnvixdBgIJ
     length: "3:39"
+    waveform: "68999eeiovtvsvuvtvtutwsvtvtvswtvtutuswtvtvtvsvtutututztvtytvwwtvxutuwwtytvswruuustuursgb64210000"
   - name: Afternoon
     link: https://open.spotify.com/track/4TsVeWUK8QbAaMO6oO1R9w
     length: "3:00"
+    waveform: "psruuwtqutswtusqzuuuqwvusptruyoqruwqrstuwrsrrspwsqwttutsrrxpttovsquqtrsvqssrttttqsurrmonjoogh821"
   - name: Evening
     link: https://open.spotify.com/track/7cTcHOq9JJx8GJNJdljK5y
     length: "3:12"
+    waveform: "qyyyyryuwyxrwuwywwquvwxxtxywzynvwvytyrtwwxzswwvxxstytvsxvtuywwwvytxyvvwsxtywusxwywkg965444342110"
   - name: Night
     link: https://open.spotify.com/track/4Sp2FGS3vNyIwBuMmjEV3A
     length: "2:24"
+    waveform: "bejjjlnqrqvvwvuvwuwwsvsywwwrxwvvuuyuwtvwuvwsyztwtwvxutwyuxvswvxtswywytvzwxuuvwvwuwvtvvwvqjf97542"
   - name: Midnight
     link: https://open.spotify.com/track/7LEaTXBtLg9fDq5vDf8y33?si=b18a201f5d054e6c
     length: "3:45"
+    waveform: "4bqqnhmrnmhqpptioqpkipoqkksqphlpqsimppkgtomkmqszwjmkrjkrppinnmnkrromhoqnijpqohmsnojmrskhnlopc430"
 links:
   bandcamp: https://amanharwara.bandcamp.com/album/as-the-day-goes-on
   spotify: https://open.spotify.com/album/4FWGB8diYurJHcyd7SRfUD

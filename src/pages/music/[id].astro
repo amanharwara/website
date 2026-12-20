@@ -10,6 +10,7 @@ import Spotify from "../../icons/Spotify.astro";
 import AppleMusic from "../../icons/AppleMusic.astro";
 import Magnet from "../../icons/Magnet.astro";
 import MusicItem from "../../components/MusicItem.astro";
+import TrackWaveform from "../../components/TrackWaveform";
 
 export async function getStaticPaths() {
   const music = await getCollection("music");
@@ -101,9 +102,15 @@ const runtime = `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")
         <ol class="divide-y divide-white/15 border-y border-white/15">
           {tracklist.map((track, index) => (
             <li>
-              <a class="track" href={track.link} target="_blank" rel="noopener noreferrer">
+              <a
+                class:list={["track group", { "has-waveform": track.waveform }]}
+                href={track.link}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <span aria-hidden="true" class="tabular-nums">{String(index + 1).padStart(2, "0")}</span>
                 <span class="text-sm text-white sm:text-base md:text-lg">{track.name}</span>
+                {track.waveform && <TrackWaveform levels={track.waveform} />}
                 <span class="text-right tabular-nums">{track.length}</span>
                 <svg
                   aria-hidden="true"
@@ -266,11 +273,17 @@ const runtime = `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")
 
   .track {
     display: grid;
-    grid-template-columns: 2ch 1fr 5ch auto;
+    grid-template-columns: 2ch minmax(0, 1fr) 5ch auto;
     gap: clamp(0.5rem, 2vw, 1.75rem);
     align-items: center;
     padding-block: 1.1rem;
     color: #adb4be;
+  }
+
+  @media (width >= 40rem) {
+    .track.has-waveform {
+      grid-template-columns: 2ch minmax(0, 1fr) 32% 5ch auto;
+    }
   }
 
   .track:is(:hover, :focus-visible),

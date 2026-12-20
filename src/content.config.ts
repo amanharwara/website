@@ -19,6 +19,7 @@ const musicCollection = defineCollection({
         name: z.string(),
         link: z.string(),
         length: z.string(),
+        waveform: z.string().regex(/^[0-9a-z]{96}$/).optional(),
       })
     ),
     links: z.object({

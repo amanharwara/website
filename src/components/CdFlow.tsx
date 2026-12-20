@@ -9,6 +9,7 @@ import {
 import { Object3D, Raycaster, Vector2, Vector3 } from "three";
 import { type CdCaseObject } from "./cd-mesh";
 import { acquireCdScene } from "./cd-scene-cache";
+import TrackWaveform from "./TrackWaveform";
 import { computeFlowPose3D, shortestDelta, wrapIndex } from "./cd-flow-math";
 import {
   consumeReturningMusicId,
@@ -24,7 +25,7 @@ export interface MusicAlbum {
   genre: string[];
   accent: string;
   coverUrl: string;
-  tracklist: { name: string; link: string; length: string }[];
+  tracklist: { name: string; link: string; length: string; waveform?: string }[];
 }
 
 interface CdFlowProps {
@@ -828,6 +829,7 @@ export default function CdFlow(props: CdFlowProps) {
                 class="mt-6 lg:absolute lg:top-1/2 lg:right-4 lg:mt-0 lg:w-[40%] lg:-translate-y-1/2 lg:pl-4"
                 style={{
                   opacity: textOpacity(),
+                  "--accent": album().accent,
                   animation:
                     "cd-tracklist-in 260ms cubic-bezier(0.22, 1, 0.36, 1) 360ms backwards",
                 }}
@@ -842,21 +844,22 @@ export default function CdFlow(props: CdFlowProps) {
                 >
                   <For each={album().tracklist}>
                     {(track, i) => (
-                      <li class="flex items-baseline justify-between gap-3 border-b border-white/[0.08] py-2 text-sm">
+                      <li class="border-b border-white/[0.08] text-sm">
                         <a
                           href={track.link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          class="truncate text-zinc-200 transition-colors hover:text-pink-300"
+                          class="group flex items-center gap-2 py-2 text-zinc-200 transition-colors hover:text-(--accent) sm:gap-3"
                         >
-                          <span class="mr-2.5 font-mono text-xs text-zinc-500">
+                          <span class="font-mono text-xs text-zinc-500">
                             {String(i() + 1).padStart(2, "0")}
                           </span>
-                          {track.name}
+                          <span class="min-w-0 flex-1">{track.name}</span>
+                          {track.waveform && <TrackWaveform levels={track.waveform} compact />}
+                          <span class="shrink-0 font-mono text-xs text-zinc-400">
+                            {track.length}
+                          </span>
                         </a>
-                        <span class="shrink-0 font-mono text-xs text-zinc-500">
-                          {track.length}
-                        </span>
                       </li>
                     )}
                   </For>
