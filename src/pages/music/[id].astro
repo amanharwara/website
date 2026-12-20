@@ -9,7 +9,6 @@ import AppleMusic from "../../icons/AppleMusic.astro";
 import Magnet from "../../icons/Magnet.astro";
 import Play from "../../icons/Play.astro";
 import MusicItem from "../../components/MusicItem.astro";
-import CdCase from "../../components/CdCase";
 import LinkButton from "../../components/LinkButton.astro";
 
 export async function getStaticPaths() {
@@ -36,7 +35,7 @@ interface Props {
 const { item, suggestions } = Astro.props;
 ---
 
-<Layout title={`${item.data.title} | Aman Harwara`}>
+<Layout title={`${item.data.title} | Aman Harwara`} viewTransitions>
   <Grid>
     <Header>
       <h2 class="text-2xl text-pink-400 font-medium" slot="subheading">
@@ -44,13 +43,13 @@ const { item, suggestions } = Astro.props;
       </h2>
     </Header>
     <div class="order-3 col-span-2">
-      <div class="mb-10">
-        <CdCase
-          client:load
-          id={item.id}
-          title={item.data.title}
-          date={item.data.date}
-          openable
+      <div class="bg-zinc-700 aspect-square mb-12">
+        <img
+          src={`/assets/music/${item.id}.webp`}
+          alt={`Cover art for ${item.data.title}`}
+          class="w-full h-full drop-shadow-lg"
+          decoding="async"
+          transition:name={`music-cover-${item.id}`}
         />
       </div>
       <LinkButton
@@ -104,13 +103,24 @@ const { item, suggestions } = Astro.props;
       }
     </div>
     <div class="order-4 col-span-2 lg:col-span-4">
-      <div class="text-[2.65rem] leading-[1.15] font-semibold mb-3.5">
+      <div
+        class="w-fit text-[2.65rem] leading-[1.15] font-semibold mb-3.5"
+        transition:name={`music-title-${item.id}`}
+      >
         {item.data.title}
       </div>
-      <div class="text-xl font-medium mb-1">{item.data.genre.join(", ")}</div>
-      <div class="text-lg font-medium text-zinc-300">
+      <div
+        class="w-fit text-xl font-medium mb-1"
+        transition:name={`music-genre-${item.id}`}
+      >
+        {item.data.genre.join(", ")}
+      </div>
+      <div
+        class="w-fit text-lg font-medium text-zinc-300"
+        transition:name={`music-date-${item.id}`}
+      >
         {
-          new Date(item.data.date).toLocaleDateString(undefined, {
+          new Date(item.data.date).toLocaleDateString("en-US", {
             dateStyle: "long",
           })
         }
