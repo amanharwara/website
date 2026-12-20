@@ -101,4 +101,10 @@ const musicVtData = music.map((item) => ({
       transform: translateY(0);
     }
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-cd-tracklist] {
+      animation: none !important;
+    }
+  }
 </style>

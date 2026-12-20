@@ -559,7 +559,8 @@ export function createCdCaseObject(
       roughness: 0.25,
       iridescence: 0.9,
       iridescenceIOR: 1.35,
-      iridescenceThicknessRange: [160, 640],
+      iridescenceThicknessMinimum: 160,
+      iridescenceThicknessMaximum: 640,
       clearcoat: 1.0,
       clearcoatRoughness: 0.055,
       envMapIntensity: 1.45,
@@ -648,7 +649,10 @@ export function createCdCaseObject(
 
     const fading = clamped < 1;
     for (const mat of opaqueCaseMats) {
-      mat.transparent = fading;
+      if (mat.transparent !== fading) {
+        mat.transparent = fading;
+        mat.needsUpdate = true;
+      }
       mat.depthWrite = !fading;
       mat.opacity = clamped;
     }

@@ -18,9 +18,12 @@ export interface CachedCdScene {
   shared: CdSharedResources;
   cases: CdCaseObject[];
   resize: (stageW: number, stageH: number) => void;
+  setContextLostHandler: (fn: (() => void) | null) => void;
 }
 
 let cached: CachedCdScene | null = null;
+let onContextLostCallback: (() => void) | null = null;
+let onCoverLoadCallback: ((id: string) => void) | null = null;
 
 export function makeItemsKey(items: { id: string }[]): string {
   return items.map((i) => i.id).join("|");
@@ -35,6 +38,7 @@ export function acquireCdScene(
   items: CdMeshInput[],
   onCoverLoad?: (id: string) => void
 ): CachedCdScene | null {
+  onCoverLoadCallback = onCoverLoad ?? null;
   const key = makeItemsKey(items);
   if (cached && cached.itemsKey === key) {
     return cached;
@@ -51,7 +55,10 @@ export function acquireCdScene(
   canvas.className = "block h-full w-full";
   canvas.dataset.cdCanvas = "";
 
-  let renderer: THREE.WebGLRenderer;
+  let renderer: THREE.WebGLRenderer | null = null;
+  let shared: CdSharedResources | null = null;
+  let cases: CdCaseObject[] = [];
+
   try {
     renderer = new THREE.WebGLRenderer({
       canvas,
@@ -60,48 +67,68 @@ export function acquireCdScene(
       powerPreference: "high-performance",
       preserveDrawingBuffer: true,
     });
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.toneMappingExposure = 1.0;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, 2.5, 0.1, 30);
+    camera.position.set(0, 0.06, 3.65);
+
+    shared = createStudioLights(scene, renderer);
+    cases = items.map((item, idx) => {
+      const cd = createCdCaseObject(item, idx, shared!, () =>
+        onCoverLoadCallback?.(item.id)
+      );
+      scene.add(cd.root);
+      return cd;
+    });
+
+    const resize = (stageW: number, stageH: number) => {
+      const w = Math.max(1, stageW);
+      const h = Math.max(1, stageH);
+      camera.aspect = w / h;
+      camera.position.z = getCameraZ(w);
+      camera.updateProjectionMatrix();
+      renderer!.setSize(w, h, false);
+    };
+
+    const setContextLostHandler = (fn: (() => void) | null) => {
+      onContextLostCallback = fn;
+    };
+
+    canvas.addEventListener(
+      "webglcontextlost",
+      (e) => {
+        e.preventDefault();
+        if (cached?.canvas === canvas) {
+          cached = null;
+        }
+        onContextLostCallback?.();
+      },
+      false
+    );
+
+    cached = {
+      itemsKey: key,
+      canvas,
+      renderer,
+      scene,
+      camera,
+      shared,
+      cases,
+      resize,
+      setContextLostHandler,
+    };
+    registerWarmSceneReattach(attachAndRenderCachedScene);
+    return cached;
   } catch {
+    cases.forEach((c) => c.dispose());
+    shared?.dispose();
+    renderer?.dispose();
     return null;
   }
-
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1.0;
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(34, 2.5, 0.1, 30);
-  camera.position.set(0, 0.06, 3.65);
-
-  const shared = createStudioLights(scene, renderer);
-  const cases: CdCaseObject[] = items.map((item, idx) => {
-    const cd = createCdCaseObject(item, idx, shared, () => onCoverLoad?.(item.id));
-    scene.add(cd.root);
-    return cd;
-  });
-
-  const resize = (stageW: number, stageH: number) => {
-    const w = Math.max(1, stageW);
-    const h = Math.max(1, stageH);
-    camera.aspect = w / h;
-    camera.position.z = getCameraZ(w);
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h, false);
-  };
-
-  canvas.addEventListener(
-    "webglcontextlost",
-    (e) => {
-      e.preventDefault();
-      if (cached?.canvas === canvas) {
-        cached = null;
-      }
-    },
-    false
-  );
-
-  cached = { itemsKey: key, canvas, renderer, scene, camera, shared, cases, resize };
-  registerWarmSceneReattach(attachAndRenderCachedScene);
-  return cached;
 }
 
 /**

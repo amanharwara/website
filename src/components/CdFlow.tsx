@@ -61,13 +61,24 @@ export default function CdFlow(props: CdFlowProps) {
   let suppressClickUntil = 0;
   let snapTimer: number | undefined;
   let wheelCarry = 0;
+  let wheelStartPos: number | null = null;
+  let wakeRender: (() => void) | null = null;
+
+  function clearWheelSnap() {
+    window.clearTimeout(snapTimer);
+    snapTimer = undefined;
+    wheelCarry = 0;
+    wheelStartPos = null;
+  }
 
   function stepBy(delta: number) {
+    clearWheelSnap();
     if (delta !== 0 && open()) {
       setOpen(false);
       targetOpen = 0;
     }
     targetPos = Math.round(targetPos) + delta;
+    wakeRender?.();
   }
 
   function goToIndex(index: number) {
@@ -76,6 +87,7 @@ export default function CdFlow(props: CdFlowProps) {
   }
 
   function toggleOpen() {
+    clearWheelSnap();
     const next = !open();
     setOpen(next);
     targetOpen = next ? 1 : 0;
@@ -84,6 +96,7 @@ export default function CdFlow(props: CdFlowProps) {
       pointerRx = 0;
       pointerRy = 0;
     }
+    wakeRender?.();
   }
 
   function formatDate(date: string) {
@@ -119,6 +132,7 @@ export default function CdFlow(props: CdFlowProps) {
         if (focusTargetId && loadedId === focusTargetId) {
           focusCoverLoaded = true;
         }
+        wakeRender?.();
       });
 
       if (!cached) {
@@ -143,11 +157,27 @@ export default function CdFlow(props: CdFlowProps) {
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
       let compact = window.innerWidth < 1024;
+      let rafId = 0;
+      let lastTime = performance.now();
+
+      const requestRender = () => {
+        if (disposed || rafId !== 0) return;
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(animate);
+      };
+      wakeRender = requestRender;
+
+      cached.setContextLostHandler(() => {
+        teardownControls?.();
+        teardownControls = undefined;
+        setWebglFailed(true);
+      });
 
       const resize = () => {
         if (!stageRef) return;
         compact = window.innerWidth < 1024;
         cached.resize(stageRef.clientWidth, stageRef.clientHeight);
+        requestRender();
       };
       resize();
       const ro = new ResizeObserver(resize);
@@ -164,7 +194,6 @@ export default function CdFlow(props: CdFlowProps) {
           true
         );
         for (const hit of hits) {
-          // Ignore hidden sub-groups (e.g., faded-out case or tucked-in disc)
           let obj: THREE.Object3D | null = hit.object;
           let hidden = false;
           while (obj) {
@@ -182,23 +211,40 @@ export default function CdFlow(props: CdFlowProps) {
       }
 
       const onKeyDown = (e: KeyboardEvent) => {
-        const tag = (e.target as HTMLElement | null)?.tagName;
-        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        // Never hijack browser shortcuts (e.g. Alt+Left/Right history nav)
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+
+        if (e.key === "Escape" && open()) {
+          e.preventDefault();
+          setOpen(false);
+          targetOpen = 0;
+          requestRender();
+          stageRef?.focus();
+          return;
+        }
+
+        // Only handle carousel arrow keys when closed and focus is on the stage or document body
+        if (open()) return;
+        const target = e.target as HTMLElement | null;
+        const allowedFocus =
+          !target ||
+          target === document.body ||
+          target === document.documentElement ||
+          stageRef?.contains(target);
+        if (!allowedFocus) return;
+
         if (e.key === "ArrowRight") {
           e.preventDefault();
           stepBy(1);
         } else if (e.key === "ArrowLeft") {
           e.preventDefault();
           stepBy(-1);
-        } else if (e.key === "Escape" && open()) {
-          e.preventDefault();
-          setOpen(false);
-          targetOpen = 0;
         }
       };
 
       const onWheel = (e: WheelEvent) => {
-        if (open()) return;
+        // Preserve browser pinch / Ctrl+wheel zoom and ignore wheel while open
+        if (open() || e.ctrlKey || e.metaKey) return;
         const isHoriz = Math.abs(e.deltaX) > Math.abs(e.deltaY);
         const raw = isHoriz ? e.deltaX : e.deltaY;
         if (Math.abs(raw) < 0.5) return;
@@ -214,30 +260,35 @@ export default function CdFlow(props: CdFlowProps) {
           (e.deltaMode !== 0 || (Math.abs(px) >= 85 && Math.abs(px) % 10 === 0));
 
         if (discreteWheel) {
-          wheelCarry = 0;
           stepBy(dir);
           return;
+        }
+
+        if (wheelStartPos === null) {
+          wheelStartPos = Math.round(targetPos);
         }
 
         const pxPerCard = compact ? 165 : 220;
         targetPos += px / pxPerCard;
         wheelCarry += px;
+        requestRender();
 
         window.clearTimeout(snapTimer);
         snapTimer = window.setTimeout(() => {
           let snapped = Math.round(targetPos);
-          if (snapped === Math.round(currentPos) && Math.abs(wheelCarry) > 28) {
+          if (wheelStartPos !== null && snapped === wheelStartPos && Math.abs(wheelCarry) > 28) {
             snapped += wheelCarry > 0 ? 1 : -1;
           }
-          wheelCarry = 0;
+          clearWheelSnap();
           targetPos = snapped;
+          requestRender();
         }, 120);
       };
 
       const onPointerDown = (e: PointerEvent) => {
         if (open()) return;
         if (e.pointerType === "mouse" && e.button !== 0) return;
-        window.clearTimeout(snapTimer);
+        clearWheelSnap();
         isDragging = true;
         dragMoved = false;
         dragStartX = e.clientX;
@@ -258,15 +309,12 @@ export default function CdFlow(props: CdFlowProps) {
             return;
           }
           dragMoved = true;
-          if (open()) {
-            setOpen(false);
-            targetOpen = 0;
-          }
           const now = performance.now();
           dragVelocity = (e.clientX - dragLastX) / Math.max(1, now - dragLastTime);
           dragLastX = e.clientX;
           dragLastTime = now;
           targetPos = dragStartPos - dx / (compact ? 185 : 250);
+          requestRender();
           return;
         }
 
@@ -278,22 +326,30 @@ export default function CdFlow(props: CdFlowProps) {
           e.clientY >= rect.top &&
           e.clientY <= rect.bottom;
         if (!inside) {
-          setHoveredIndex(null);
-          pointerRx = 0;
-          pointerRy = 0;
+          if (hoveredIndex() !== null || pointerRx !== 0 || pointerRy !== 0) {
+            setHoveredIndex(null);
+            pointerRx = 0;
+            pointerRy = 0;
+            requestRender();
+          }
           return;
         }
 
         const hit = pickCdAt(e.clientX, e.clientY);
-        setHoveredIndex(hit);
-        if (hit === activeIndex()) {
+        if (hit !== hoveredIndex()) {
+          setHoveredIndex(hit);
+          requestRender();
+        }
+        if (hit === activeIndex() && !reducedMotion.matches) {
           const nx = (e.clientX - rect.left) / rect.width - 0.5;
           const ny = (e.clientY - rect.top) / rect.height - 0.5;
           pointerRx = ny * 0.16;
           pointerRy = nx * 0.22;
-        } else {
+          requestRender();
+        } else if (pointerRx !== 0 || pointerRy !== 0) {
           pointerRx = 0;
           pointerRy = 0;
+          requestRender();
         }
       };
 
@@ -303,6 +359,7 @@ export default function CdFlow(props: CdFlowProps) {
         if (dragMoved) {
           suppressClickUntil = Date.now() + 260;
           targetPos = Math.round(targetPos - dragVelocity * 0.45);
+          requestRender();
         }
         dragMoved = false;
       };
@@ -326,8 +383,6 @@ export default function CdFlow(props: CdFlowProps) {
         if (!w || !h) return null;
         camera.updateMatrixWorld();
 
-        // When open (case hidden, disc showcased), project the disc's bounding square so
-        // the outgoing transition still originates cleanly from the left-side showcase slot.
         const useDisc = currentOpen > 0.5 && cd.discGroup.visible;
         const targetObj = useDisc ? cd.discGroup : cd.caseGroup;
         targetObj.updateWorldMatrix(true, false);
@@ -389,10 +444,8 @@ export default function CdFlow(props: CdFlowProps) {
       window.addEventListener("pointerup", onPointerUp);
       window.addEventListener("pointercancel", onPointerUp);
 
-      let rafId = 0;
-      let lastTime = performance.now();
-
-      const animate = (now: number) => {
+      function animate(now: number) {
+        rafId = 0;
         const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
         lastTime = now;
 
@@ -400,20 +453,34 @@ export default function CdFlow(props: CdFlowProps) {
         const posDamp = reduced ? 1 : 1 - Math.exp(-(isDragging ? 24 : 11) * dt);
         const tiltDamp = reduced ? 1 : 1 - Math.exp(-10 * dt);
 
-        currentPos += (targetPos - currentPos) * posDamp;
+        if (Math.abs(targetPos - currentPos) < 0.0005 && !isDragging) {
+          currentPos = targetPos;
+        } else {
+          currentPos += (targetPos - currentPos) * posDamp;
+        }
+
         if (reduced) {
           currentOpen = targetOpen;
-        } else if (currentOpen !== targetOpen) {
-          // 3-phase sequence over 660ms: lid opens -> case moves away -> disc settles
-          const step = dt / 0.66;
-          if (currentOpen < targetOpen) {
-            currentOpen = Math.min(targetOpen, currentOpen + step);
-          } else {
-            currentOpen = Math.max(targetOpen, currentOpen - step);
+          currentRx = 0;
+          currentRy = 0;
+        } else {
+          if (currentOpen !== targetOpen) {
+            const step = dt / 0.66;
+            if (currentOpen < targetOpen) {
+              currentOpen = Math.min(targetOpen, currentOpen + step);
+            } else {
+              currentOpen = Math.max(targetOpen, currentOpen - step);
+            }
           }
+          currentRx =
+            Math.abs(pointerRx - currentRx) < 0.0005
+              ? pointerRx
+              : currentRx + (pointerRx - currentRx) * tiltDamp;
+          currentRy =
+            Math.abs(pointerRy - currentRy) < 0.0005
+              ? pointerRy
+              : currentRy + (pointerRy - currentRy) * tiltDamp;
         }
-        currentRx += (pointerRx - currentRx) * tiltDamp;
-        currentRy += (pointerRy - currentRy) * tiltDamp;
 
         const nearest = wrapIndex(currentPos, cases.length);
         if (nearest !== activeIndex()) {
@@ -425,6 +492,9 @@ export default function CdFlow(props: CdFlowProps) {
         }
 
         const hovered = hoveredIndex();
+        let anyLiftMoving = false;
+        let discSpinning = false;
+
         for (let i = 0; i < cases.length; i++) {
           const cd = cases[i];
           const delta = shortestDelta(i, currentPos, cases.length);
@@ -432,8 +502,14 @@ export default function CdFlow(props: CdFlowProps) {
           cd.root.visible = pose.visible;
           if (!pose.visible) continue;
 
-          const wantLift = hovered === i && i !== nearest && currentOpen < 0.1 ? 0.09 : 0;
-          hoverLift[i] += (wantLift - hoverLift[i]) * tiltDamp;
+          const wantLift =
+            !reduced && hovered === i && i !== nearest && currentOpen < 0.1 ? 0.09 : 0;
+          if (Math.abs(wantLift - hoverLift[i]) < 0.0005) {
+            hoverLift[i] = wantLift;
+          } else {
+            hoverLift[i] += (wantLift - hoverLift[i]) * tiltDamp;
+            anyLiftMoving = true;
+          }
 
           const isFocused = i === nearest && Math.abs(delta) < 0.2;
           const closedTilt = isFocused ? Math.max(0, 1 - currentOpen * 2) : 0;
@@ -464,6 +540,7 @@ export default function CdFlow(props: CdFlowProps) {
             cd.setDiscShadowOpacity(Math.max(0, (currentOpen - 0.5) / 0.5));
             if (isFocused && currentOpen > 0.45 && !reduced) {
               cd.discSpin.rotation.z -= dt * 0.45;
+              discSpinning = true;
             }
           } else {
             cd.setDiscShadowOpacity(0);
@@ -477,14 +554,33 @@ export default function CdFlow(props: CdFlowProps) {
           readyNotified = true;
           markReturningCdReady(returningId);
         }
-        rafId = requestAnimationFrame(animate);
+
+        const targetRx = reduced ? 0 : pointerRx;
+        const targetRy = reduced ? 0 : pointerRy;
+        const stillMoving =
+          isDragging ||
+          currentPos !== targetPos ||
+          currentOpen !== targetOpen ||
+          currentRx !== targetRx ||
+          currentRy !== targetRy ||
+          anyLiftMoving ||
+          discSpinning ||
+          !readyNotified;
+
+        if (stillMoving && !disposed) {
+          rafId = requestAnimationFrame(animate);
+        }
       };
-      rafId = requestAnimationFrame(animate);
+
+      requestRender();
 
       teardownControls = () => {
+        wakeRender = null;
+        cached.setContextLostHandler(null);
         registerOutgoingMusicTransition(null);
         cancelAnimationFrame(rafId);
-        window.clearTimeout(snapTimer);
+        rafId = 0;
+        clearWheelSnap();
         ro.disconnect();
         document.removeEventListener("keydown", onKeyDown);
         stageRef?.removeEventListener("wheel", onWheel);
@@ -514,7 +610,7 @@ export default function CdFlow(props: CdFlowProps) {
       <Show
         when={!webglFailed()}
         fallback={
-          <div class="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="mx-auto mt-6 grid w-full max-w-[1100px] grid-cols-1 gap-10 pb-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-14">
             <For each={props.items}>
               {(album) => (
                 <a href={`/music/${album.id}`} class="block">
@@ -523,7 +619,11 @@ export default function CdFlow(props: CdFlowProps) {
                     alt={`Cover art for ${album.title}`}
                     class="aspect-square w-full"
                   />
-                  <div class="mt-3 text-xl font-medium">{album.title}</div>
+                  <div class="mt-4 text-2xl font-medium">{album.title}</div>
+                  <div class="mt-1 text-lg font-medium text-zinc-300">
+                    {album.genre[0]}
+                  </div>
+                  <div class="mt-1 text-zinc-300">{formatDate(album.date)}</div>
                 </a>
               )}
             </For>
@@ -536,14 +636,19 @@ export default function CdFlow(props: CdFlowProps) {
             data-cd-stage=""
             tabIndex={0}
             role="region"
-            aria-label={`Music releases carousel, currently showing ${activeAlbum()?.title ?? ""}`}
+            aria-expanded={open()}
+            aria-label={
+              open()
+                ? `${activeAlbum()?.title ?? ""} disc and tracklist open. Press Enter or Escape to close.`
+                : `Music releases carousel, currently showing ${activeAlbum()?.title ?? ""}. Use Left and Right arrows to browse, Enter to open.`
+            }
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
                 toggleOpen();
               }
             }}
-            class="relative h-[420px] w-full select-none touch-pan-y focus:outline-none sm:h-[500px] lg:h-[min(64vh,600px)]"
+            class="relative h-[420px] w-full select-none touch-pan-y rounded-lg focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pink-400/70 sm:h-[500px] lg:h-[min(64vh,600px)]"
             style={{
               cursor: hoveredIndex() !== null ? "pointer" : open() ? "default" : "grab",
             }}
@@ -563,6 +668,7 @@ export default function CdFlow(props: CdFlowProps) {
           <Show when={open() && activeAlbum()}>
             {(album) => (
               <div
+                data-cd-tracklist=""
                 onWheel={(e) => e.stopPropagation()}
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => e.stopPropagation()}
@@ -572,7 +678,7 @@ export default function CdFlow(props: CdFlowProps) {
                 }}
               >
                 <ol
-                  class="max-h-[460px] overflow-y-auto pr-2"
+                  class="max-h-[340px] overflow-y-auto pr-2 lg:max-h-[min(460px,calc(64vh-72px))]"
                   style={{
                     "scrollbar-width": "thin",
                     "scrollbar-color": "rgba(255,255,255,0.2) transparent",

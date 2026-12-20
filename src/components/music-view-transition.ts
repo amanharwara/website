@@ -24,6 +24,7 @@ export type WarmReturnHook = (
 const STORAGE_KEY = "music:last-id";
 
 let initialized = false;
+let navGen = 0;
 let outgoingTargetId: string | null = null;
 let pendingReturnId: string | null = null;
 let pendingEnterMusic = false;
@@ -84,7 +85,7 @@ function clearProxy() {
   proxy.style.transition = "";
 }
 
-function mountEnterFromOtherPage() {
+function mountEnterFromOtherPage(gen: number) {
   const stage = document.querySelector<HTMLElement>("[data-cd-stage]");
   const host = document.querySelector<HTMLElement>("[data-cd-canvas-host]");
   if (!stage || !host) return;
@@ -98,17 +99,16 @@ function mountEnterFromOtherPage() {
     host.style.opacity = "1";
     host.style.transition = "";
   } else {
-    // First-ever visit to /music via View Transition: let header glide finish cleanly at 60fps,
-    // then fade the 3D scene in smoothly once initialized.
     activeColdEnter = true;
     host.style.opacity = "0";
     host.style.transition = "";
 
     const finishPromise = returnFinished;
     finishPromise.then(() => {
-      if (!activeColdEnter) return;
+      if (gen !== navGen || !activeColdEnter) return;
       window.clearTimeout(fallbackCleanupTimer);
       fallbackCleanupTimer = window.setTimeout(() => {
+        if (gen !== navGen) return;
         activeColdEnter = false;
         clearProxy();
       }, 2500);
@@ -116,7 +116,7 @@ function mountEnterFromOtherPage() {
   }
 }
 
-function mountReturnProxy(id: string) {
+function mountReturnProxy(id: string, gen: number) {
   const dataEl = document.getElementById("music-vt-data");
   const proxy = document.getElementById("music-vt-proxy");
   const stage = document.querySelector<HTMLElement>("[data-cd-stage]");
@@ -137,8 +137,6 @@ function mountReturnProxy(id: string) {
   const stageH = Math.max(1, stage.clientHeight);
   const rect = computeClosedCoverRect(stageW, stageH);
 
-  // Warm path: synchronously re-attach and render the cached 3D WebGL scene (<5ms)
-  // BEFORE the browser captures the View Transition new-state snapshot!
   activeReturnWarm = !!(host && warmReattachHook?.(host, album.id, stageW, stageH));
 
   const cover = proxy.querySelector<HTMLImageElement>("[data-vt-slot='cover']");
@@ -172,13 +170,8 @@ function mountReturnProxy(id: string) {
   if (caption) caption.style.visibility = "hidden";
 
   if (host) {
-    if (activeReturnWarm) {
-      host.style.opacity = "1";
-      host.style.transition = "";
-    } else {
-      host.style.opacity = "0";
-      host.style.transition = "";
-    }
+    host.style.opacity = activeReturnWarm ? "1" : "0";
+    host.style.transition = "";
   }
 
   proxy.style.opacity = "1";
@@ -188,7 +181,7 @@ function mountReturnProxy(id: string) {
   const isWarm = activeReturnWarm;
   const finishPromise = returnFinished;
   finishPromise.then(() => {
-    if (activeReturnId !== id) return;
+    if (gen !== navGen || activeReturnId !== id) return;
     const curCaption = document.querySelector<HTMLElement>("[data-cd-caption]");
     if (curCaption) curCaption.style.visibility = "";
 
@@ -211,7 +204,9 @@ function mountReturnProxy(id: string) {
         curProxy.style.transition = "opacity 90ms ease-out";
         curProxy.style.opacity = "0";
         window.clearTimeout(fallbackCleanupTimer);
-        fallbackCleanupTimer = window.setTimeout(clearProxy, 100);
+        fallbackCleanupTimer = window.setTimeout(() => {
+          if (gen === navGen) clearProxy();
+        }, 100);
       } else {
         clearProxy();
       }
@@ -220,6 +215,7 @@ function mountReturnProxy(id: string) {
 
     window.clearTimeout(fallbackCleanupTimer);
     fallbackCleanupTimer = window.setTimeout(() => {
+      if (gen !== navGen) return;
       activeReturnId = null;
       clearProxy();
     }, 2500);
@@ -251,11 +247,6 @@ export function consumeReturningMusicId(): string | null {
   return null;
 }
 
-/**
- * For warm entries (cached WebGL scene already painted on frame 0), returns null so
- * CdFlow binds controls immediately. For cold entries into /music via View Transition,
- * defers WebGL creation until after viewTransition.finished so the 340ms transition never stutters.
- */
 export function waitForColdReturnTransition(): Promise<void> | null {
   if (activeReturnWarm) return null;
   if (!activeReturnId && !activeColdEnter) return null;
@@ -266,17 +257,22 @@ export function waitForColdReturnTransition(): Promise<void> | null {
 }
 
 export function markReturningCdReady(id: string | null) {
+  const gen = navGen;
+
   if (activeColdEnter) {
     activeColdEnter = false;
     const finishPromise = returnFinished;
     finishPromise.then(() => {
+      if (gen !== navGen) return;
       const host = document.querySelector<HTMLElement>("[data-cd-canvas-host]");
       if (host) {
         host.style.transition = "opacity 220ms ease-out";
         host.style.opacity = "1";
       }
       window.clearTimeout(fallbackCleanupTimer);
-      fallbackCleanupTimer = window.setTimeout(clearProxy, 240);
+      fallbackCleanupTimer = window.setTimeout(() => {
+        if (gen === navGen) clearProxy();
+      }, 240);
     });
     return;
   }
@@ -291,6 +287,7 @@ export function markReturningCdReady(id: string | null) {
   }
 
   finishPromise.then(() => {
+    if (gen !== navGen) return;
     const caption = document.querySelector<HTMLElement>("[data-cd-caption]");
     if (caption) caption.style.visibility = "";
 
@@ -316,7 +313,9 @@ export function markReturningCdReady(id: string | null) {
     proxy.style.opacity = "0";
 
     window.clearTimeout(fallbackCleanupTimer);
-    fallbackCleanupTimer = window.setTimeout(clearProxy, 300);
+    fallbackCleanupTimer = window.setTimeout(() => {
+      if (gen === navGen) clearProxy();
+    }, 300);
   });
 }
 
@@ -326,6 +325,10 @@ export function initMusicViewTransitions() {
 
   document.addEventListener("astro:before-preparation", (event) => {
     const e = event as AstroNavigationEvent;
+    navGen++;
+    window.clearTimeout(fallbackCleanupTimer);
+    fallbackCleanupTimer = undefined;
+
     const fromAlbum = matchAlbumId(e.from.pathname);
     const toAlbum = matchAlbumId(e.to.pathname);
     const fromList = isMusicListPath(e.from.pathname);
@@ -353,7 +356,6 @@ export function initMusicViewTransitions() {
         };
       }
     } else if (!fromList && toList) {
-      // Coming from Home or Software into /music
       outgoingTargetId = null;
       pendingReturnId = null;
       pendingEnterMusic = true;
@@ -384,17 +386,18 @@ export function initMusicViewTransitions() {
   });
 
   document.addEventListener("astro:after-swap", () => {
+    const gen = navGen;
     if (pendingReturnId && isMusicListPath(window.location.pathname)) {
       activeReturnId = pendingReturnId;
       activeColdEnter = false;
       pendingReturnId = null;
       pendingEnterMusic = false;
-      mountReturnProxy(activeReturnId);
+      mountReturnProxy(activeReturnId, gen);
     } else if (pendingEnterMusic && isMusicListPath(window.location.pathname)) {
       activeReturnId = null;
       pendingReturnId = null;
       pendingEnterMusic = false;
-      mountEnterFromOtherPage();
+      mountEnterFromOtherPage(gen);
     } else {
       pendingReturnId = null;
       pendingEnterMusic = false;
