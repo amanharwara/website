@@ -37,6 +37,9 @@ export default function CdFlow(props: CdFlowProps) {
 
   const [activeIndex, setActiveIndex] = createSignal(initialIndex);
   const [open, setOpen] = createSignal(false);
+  // 0 faces forward, ±1 is edge-on. Change albums at the hidden edge.
+  const [turn, setTurn] = createSignal(0);
+  const textOpacity = createMemo(() => Math.cos(turn() * Math.PI / 2) ** 2);
   const [hoveredIndex, setHoveredIndex] = createSignal<number | null>(null);
   const [webglFailed, setWebglFailed] = createSignal(false);
 
@@ -171,6 +174,7 @@ export default function CdFlow(props: CdFlowProps) {
       let compact = window.innerWidth < 1024;
       let rafId = 0;
       let lastTime = performance.now();
+      let pendingSteps = 0;
 
       const requestRender = () => {
         if (disposed || rafId !== 0) return;
@@ -222,6 +226,37 @@ export default function CdFlow(props: CdFlowProps) {
         return null;
       }
 
+      function swapDisc() {
+        const next = wrapIndex(activeIndex() + pendingSteps, count());
+        pendingSteps = 0;
+        currentPos = targetPos = next;
+        setActiveIndex(next);
+        tracklistRef?.scrollTo(0, 0);
+      }
+
+      function advanceTurn(dt: number) {
+        if (!open() || reducedMotion.matches) {
+          if (pendingSteps) swapDisc();
+          setTurn(0);
+          return;
+        }
+        if (currentOpen < 1) return;
+
+        // Coalesce repeated keys into one swap, or unwind if the user reverses.
+        const step = dt / 0.19;
+        let phase = turn();
+        if (!pendingSteps) {
+          phase = Math.sign(phase) * Math.max(0, Math.abs(phase) - step);
+        } else {
+          phase += Math.sign(pendingSteps) * step;
+          if (Math.abs(phase) >= 1) {
+            swapDisc();
+            phase -= 2 * Math.sign(phase);
+          }
+        }
+        setTurn(phase);
+      }
+
       const onKeyDown = (e: KeyboardEvent) => {
         // Never hijack browser shortcuts (e.g. Alt+Left/Right history nav)
         if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -252,12 +287,9 @@ export default function CdFlow(props: CdFlowProps) {
           return;
         }
 
-        // Swap discs in place. Sliding through intermediate poses would close the case.
         if (tracklistRef?.contains(target)) stageRef?.focus({ preventScroll: true });
-        const next = wrapIndex(activeIndex() + direction, count());
-        currentPos = targetPos = next;
-        setActiveIndex(next);
-        tracklistRef?.scrollTo(0, 0);
+        pendingSteps += direction;
+        if (reducedMotion.matches) swapDisc();
         requestRender();
       };
 
@@ -480,6 +512,7 @@ export default function CdFlow(props: CdFlowProps) {
         lastTime = now;
 
         const reduced = reducedMotion.matches;
+        if (pendingSteps || turn()) advanceTurn(dt);
         const posDamp = reduced
           ? 1
           : 1 - Math.exp(-(isDragging ? 24 : 11) * dt);
@@ -574,11 +607,21 @@ export default function CdFlow(props: CdFlowProps) {
             cd.ensureDisc();
             cd.discGroup.position.set(pose.discOffsetX, 0, pose.discOffsetZ);
             cd.discGroup.scale.setScalar(pose.discScale);
-            cd.discGroup.rotation.set(
-              currentRx * discTilt,
-              currentRy * discTilt,
-              0,
-            );
+            let tiltX = currentRx * discTilt;
+            let tiltY = currentRy * discTilt;
+            if (isFocused && turn()) {
+              // On desktop the disc sits left of the camera, so its edge-on
+              // angle differs from a quarter turn around the world Y axis.
+              const viewAngle = Math.atan2(
+                -pose.discOffsetX,
+                camera.position.z - pose.z - pose.discOffsetZ,
+              );
+              const edge = viewAngle - Math.sign(turn()) * Math.PI / 2;
+              const ease = 1 - Math.cos(turn() * Math.PI / 2);
+              tiltX *= 1 - ease;
+              tiltY += (edge - tiltY) * ease;
+            }
+            cd.discGroup.rotation.set(tiltX, tiltY, 0);
             cd.setDiscShadowOpacity(Math.max(0, (currentOpen - 0.5) / 0.5));
             if (isFocused && currentOpen > 0.45 && !reduced) {
               cd.discSpin.rotation.z -= dt * 0.45;
@@ -678,7 +721,7 @@ export default function CdFlow(props: CdFlowProps) {
         <div class="relative">
           <div
             aria-hidden="true"
-            class="cd-tint pointer-events-none fixed inset-0 -z-1 motion-safe:transition-opacity motion-safe:duration-[660ms]"
+            class="cd-tint pointer-events-none fixed inset-0 -z-1 motion-safe:transition-[opacity,color] motion-safe:duration-[660ms,280ms]"
             style={{ color: activeAlbum()?.accent, opacity: open() ? 0.13 : 0 }}
           />
           <div
@@ -741,8 +784,9 @@ export default function CdFlow(props: CdFlowProps) {
                 onClick={(e) => e.stopPropagation()}
                 class="mt-6 lg:absolute lg:top-1/2 lg:right-4 lg:mt-0 lg:w-[40%] lg:-translate-y-1/2 lg:pl-4"
                 style={{
+                  opacity: textOpacity(),
                   animation:
-                    "cd-tracklist-in 260ms cubic-bezier(0.22, 1, 0.36, 1) 360ms both",
+                    "cd-tracklist-in 260ms cubic-bezier(0.22, 1, 0.36, 1) 360ms backwards",
                 }}
               >
                 <ol
@@ -790,7 +834,12 @@ export default function CdFlow(props: CdFlowProps) {
         {/* Minimal caption: name, genre, and date */}
         <Show when={activeAlbum()}>
           {(album) => (
-            <div data-cd-caption="" aria-live="polite" class="mt-4 text-center">
+            <div
+              data-cd-caption=""
+              aria-live="polite"
+              class="mt-4 text-center"
+              style={{ opacity: textOpacity() }}
+            >
               <a
                 ref={titleRef}
                 href={`/music/${album().id}`}
