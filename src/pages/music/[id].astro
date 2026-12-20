@@ -1,6 +1,6 @@
 ---
 import { Image, getImage } from "astro:assets";
-import { musicCover } from "../../lib/music-covers";
+import { musicAccent, musicCover } from "../../lib/music-covers";
 import Layout from "../../layouts/Layout.astro";
 import Header from "../../components/Header.astro";
 import { type CollectionEntry, getCollection } from "astro:content";
@@ -51,22 +51,10 @@ const total = tracklist.reduce((sum, { length }) => {
   return sum + minutes * 60 + seconds;
 }, 0);
 const runtime = `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
-
-// Hand-picked from the artwork so even monochrome releases have a readable accent.
-const accents: Record<string, string> = {
-  "as-the-day-goes-on": "#ffaccc",
-  ephemeral: "#ee4845",
-  frescade: "#bbddf2",
-  mephistophilus: "#eab5ab",
-  moodbender: "#e2ded7",
-  "music-for-sewers": "#eac897",
-  "ode-to-messier": "#839caa",
-  sem21: "#cbd9a7",
-};
 ---
 
 <Layout title={`${title} | Aman Harwara`} viewTransitions fullBleed>
-  <main class="release" style={{ "--accent": accents[item.id] ?? "#bbddf2" }}>
+  <main class="release" style={{ "--accent": musicAccent(item.id) }}>
     <div class="hero">
       <div class="artwork" data-release={item.id} transition:name={`music-cover-${item.id}`}>
         <Image

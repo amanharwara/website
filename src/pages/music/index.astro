@@ -1,6 +1,6 @@
 ---
 import { getImage } from "astro:assets";
-import { musicCover } from "../../lib/music-covers";
+import { musicAccent, musicCover } from "../../lib/music-covers";
 import Layout from "../../layouts/Layout.astro";
 import Header from "../../components/Header.astro";
 import CdFlow from "../../components/CdFlow";
@@ -17,6 +17,7 @@ const music = await Promise.all(musicEntries.map(async (entry) => ({
   title: entry.data.title,
   date: entry.data.date,
   genre: entry.data.genre,
+  accent: musicAccent(entry.id),
   coverUrl: (await getImage({ src: musicCover(entry.id), width: 768, height: 768, format: "webp", quality: 80 })).src,
   tracklist: entry.data.tracklist,
 })));
@@ -96,6 +97,15 @@ const musicVtData = music.map((item) => ({
 </Layout>
 
 <style is:global>
+  .cd-tint {
+    background: radial-gradient(ellipse at 50% 35%, currentColor, transparent 75%);
+  }
+  @media (min-width: 1024px) {
+    .cd-tint {
+      background: radial-gradient(ellipse at 33% 45%, currentColor, transparent 75%);
+    }
+  }
+
   [data-cd-returning] .cd-poster { display: none; }
   .cd-stage { container-type: inline-size; --stage-h: 420px; }
   /* Same projection as computeClosedCoverRect: stage height / (2 * (cameraZ - 0.76) * tan(17deg)). */

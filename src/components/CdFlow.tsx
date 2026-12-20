@@ -22,6 +22,7 @@ export interface MusicAlbum {
   title: string;
   date: string;
   genre: string[];
+  accent: string;
   coverUrl: string;
   tracklist: { name: string; link: string; length: string }[];
 }
@@ -667,6 +668,11 @@ export default function CdFlow(props: CdFlowProps) {
         }
       >
         <div class="relative">
+          <div
+            aria-hidden="true"
+            class="cd-tint pointer-events-none fixed inset-0 -z-1 motion-safe:transition-opacity motion-safe:duration-[660ms]"
+            style={{ color: activeAlbum()?.accent, opacity: open() ? 0.13 : 0 }}
+          />
           <div
             ref={stageRef}
             data-cd-stage=""
