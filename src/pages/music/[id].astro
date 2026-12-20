@@ -127,7 +127,7 @@ const runtime = `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")
       <section class="mt-16 md:mt-24" aria-labelledby="more">
         <div class="label mb-6 flex items-center justify-between">
           <h3 id="more" class="font-semibold text-(--accent)">Other music</h3>
-          <a href="/music" class="inline-flex items-center gap-1 hover:underline">
+          <a href="/music" aria-keyshortcuts="Escape" class="inline-flex items-center gap-1 hover:underline">
             All releases <ArrowRight className="w-5" />
           </a>
         </div>
@@ -140,6 +140,18 @@ const runtime = `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")
     </div>
   </main>
 </Layout>
+
+<script>
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || event.repeat || event.defaultPrevented || event.isComposing) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+    const back = document.querySelector<HTMLAnchorElement>('.release a[aria-keyshortcuts="Escape"]');
+    if (!back) return;
+    event.preventDefault();
+    back.click();
+  });
+</script>
 
 <style>
   .release {

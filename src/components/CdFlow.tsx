@@ -240,19 +240,27 @@ export default function CdFlow(props: CdFlowProps) {
         tracklistRef?.scrollTo(0, 0);
       }
 
+      function requestedDisc() {
+        return wrapIndex((spin?.from ?? activeIndex()) + pendingSteps, cases.length);
+      }
+
+      function finishSpin() {
+        selectDisc(requestedDisc());
+        pendingSteps = 0;
+        spin = undefined;
+        setTextOpacity(1);
+      }
+
       function advanceSpin(dt: number) {
-        const from = spin?.from ?? activeIndex();
-        const requested = wrapIndex(from + pendingSteps, cases.length);
         if (!open() || reducedMotion.matches) {
-          selectDisc(requested);
-          pendingSteps = 0;
-          spin = undefined;
-          setTextOpacity(1);
+          finishSpin();
           return;
         }
         if (currentOpen < 1) return;
 
         if (!spin) {
+          const from = activeIndex();
+          const requested = requestedDisc();
           if (requested === from) {
             pendingSteps = 0;
             return;
@@ -290,7 +298,7 @@ export default function CdFlow(props: CdFlowProps) {
 
       const onKeyDown = (e: KeyboardEvent) => {
         // Never hijack browser shortcuts (e.g. Alt+Left/Right history nav)
-        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
 
         if (e.key === "Escape" && open()) {
           e.preventDefault();
@@ -301,15 +309,27 @@ export default function CdFlow(props: CdFlowProps) {
           return;
         }
 
-        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
         const target = e.target as HTMLElement | null;
-        const allowedFocus =
+        const carouselFocus =
           !target ||
           target === document.body ||
           target === document.documentElement ||
-          stageRef?.contains(target) ||
-          (open() && target.closest("[data-cd-tracklist], [data-cd-caption]"));
-        if (!allowedFocus) return;
+          stageRef?.contains(target);
+        if ((e.key === "Enter" && carouselFocus) || (e.key === " " && target === stageRef)) {
+          e.preventDefault();
+          if (e.repeat) return;
+          if (e.key === "Enter" && open()) {
+            // Honor the last arrow press even before the artwork finishes blending.
+            finishSpin();
+            titleRef?.click();
+          } else {
+            toggleOpen();
+          }
+          return;
+        }
+
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        if (!carouselFocus && !(open() && target?.closest("[data-cd-tracklist], [data-cd-caption]"))) return;
 
         e.preventDefault();
         const direction = e.key === "ArrowRight" ? 1 : -1;
@@ -320,7 +340,7 @@ export default function CdFlow(props: CdFlowProps) {
 
         if (tracklistRef?.contains(target)) stageRef?.focus({ preventScroll: true });
         pendingSteps += direction;
-        if (reducedMotion.matches) advanceSpin(0);
+        if (reducedMotion.matches) finishSpin();
         requestRender();
       };
 
@@ -761,15 +781,9 @@ export default function CdFlow(props: CdFlowProps) {
             aria-expanded={open()}
             aria-label={
               open()
-                ? `${activeAlbum()?.title ?? ""} disc and tracklist open. Use Left and Right arrows to browse, Enter or Escape to close.`
+                ? `${activeAlbum()?.title ?? ""} disc and tracklist open. Use Left and Right arrows to browse, Enter for the full release, Escape to return to the carousel.`
                 : `Music releases carousel, currently showing ${activeAlbum()?.title ?? ""}. Use Left and Right arrows to browse, Enter to open.`
             }
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                toggleOpen();
-              }
-            }}
             class="cd-stage relative h-[420px] w-full select-none touch-pan-y rounded-lg focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pink-400/70 sm:h-[500px] lg:h-[min(64vh,600px)]"
             style={{
               cursor:
