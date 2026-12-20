@@ -768,7 +768,7 @@ export default function CdFlow(props: CdFlowProps) {
           </div>
         }
       >
-        <div class="relative">
+        <div class="relative lg:grid lg:grid-cols-1">
           <div
             aria-hidden="true"
             class="cd-tint pointer-events-none fixed inset-0 -z-1 motion-safe:transition-[opacity,color] motion-safe:duration-[660ms,280ms]"
@@ -818,7 +818,39 @@ export default function CdFlow(props: CdFlowProps) {
             />
           </div>
 
-          {/* Single-column tracklist shown on the right when the CD slides out */}
+          {/* Minimal caption: name, genre, and date */}
+          <Show when={activeAlbum()}>
+            {(album) => (
+              <div
+                data-cd-caption=""
+                aria-live="polite"
+                class="mt-4 text-center"
+                style={{ opacity: textOpacity() }}
+              >
+                <a
+                  ref={titleRef}
+                  href={`/music/${album().id}`}
+                  class="inline-block text-2xl font-semibold text-white transition-colors hover:text-pink-300 sm:text-3xl"
+                >
+                  {album().title}
+                </a>
+                <div
+                  ref={genreRef}
+                  class="mx-auto mt-1 w-fit text-base font-medium text-zinc-300"
+                >
+                  {album().genre.join(", ")}
+                </div>
+                <div
+                  ref={dateRef}
+                  class="mx-auto mt-0.5 w-fit text-sm text-zinc-400"
+                >
+                  {formatDate(album().date)}
+                </div>
+              </div>
+            )}
+          </Show>
+
+          {/* On desktop, center the tracklist within the stage row. */}
           <Show when={open() && activeAlbum()}>
             {(album) => (
               <div
@@ -826,7 +858,7 @@ export default function CdFlow(props: CdFlowProps) {
                 onWheel={(e) => e.stopPropagation()}
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => e.stopPropagation()}
-                class="mt-6 lg:absolute lg:top-1/2 lg:right-4 lg:mt-0 lg:w-[40%] lg:-translate-y-1/2 lg:pl-4"
+                class="mt-6 lg:absolute lg:top-1/2 lg:right-4 lg:row-start-1 lg:row-end-2 lg:mt-0 lg:w-[40%] lg:-translate-y-1/2 lg:pl-4"
                 style={{
                   opacity: textOpacity(),
                   "--accent": album().accent,
@@ -876,38 +908,6 @@ export default function CdFlow(props: CdFlowProps) {
             )}
           </Show>
         </div>
-
-        {/* Minimal caption: name, genre, and date */}
-        <Show when={activeAlbum()}>
-          {(album) => (
-            <div
-              data-cd-caption=""
-              aria-live="polite"
-              class="mt-4 text-center"
-              style={{ opacity: textOpacity() }}
-            >
-              <a
-                ref={titleRef}
-                href={`/music/${album().id}`}
-                class="inline-block text-2xl font-semibold text-white transition-colors hover:text-pink-300 sm:text-3xl"
-              >
-                {album().title}
-              </a>
-              <div
-                ref={genreRef}
-                class="mx-auto mt-1 w-fit text-base font-medium text-zinc-300"
-              >
-                {album().genre.join(", ")}
-              </div>
-              <div
-                ref={dateRef}
-                class="mx-auto mt-0.5 w-fit text-sm text-zinc-400"
-              >
-                {formatDate(album().date)}
-              </div>
-            </div>
-          )}
-        </Show>
       </Show>
     </div>
   );
