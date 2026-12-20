@@ -9,6 +9,7 @@ import {
 import { Object3D, Raycaster, Vector2, Vector3 } from "three";
 import { type CdCaseObject } from "./cd-mesh";
 import { acquireCdScene } from "./cd-scene-cache";
+import TrackWaveform from "./TrackWaveform";
 import { computeFlowPose3D, shortestDelta, wrapIndex } from "./cd-flow-math";
 import {
   consumeReturningMusicId,
@@ -22,8 +23,9 @@ export interface MusicAlbum {
   title: string;
   date: string;
   genre: string[];
+  accent: string;
   coverUrl: string;
-  tracklist: { name: string; link: string; length: string }[];
+  tracklist: { name: string; link: string; length: string; waveform?: string }[];
 }
 
 interface CdFlowProps {
@@ -36,12 +38,14 @@ export default function CdFlow(props: CdFlowProps) {
 
   const [activeIndex, setActiveIndex] = createSignal(initialIndex);
   const [open, setOpen] = createSignal(false);
+  const [textOpacity, setTextOpacity] = createSignal(1);
   const [hoveredIndex, setHoveredIndex] = createSignal<number | null>(null);
   const [webglFailed, setWebglFailed] = createSignal(false);
 
   const activeAlbum = createMemo(() => props.items[activeIndex()]);
 
   let stageRef: HTMLDivElement | undefined;
+  let tracklistRef: HTMLOListElement | undefined;
   let canvasHostRef: HTMLDivElement | undefined;
   let outgoingCoverRef: HTMLImageElement | undefined;
   let titleRef: HTMLAnchorElement | undefined;
@@ -169,6 +173,16 @@ export default function CdFlow(props: CdFlowProps) {
       let compact = window.innerWidth < 1024;
       let rafId = 0;
       let lastTime = performance.now();
+      // Keep each pair of textures fixed during a spin, even under key repeat.
+      let pendingSteps = 0;
+      let spin: {
+        from: number;
+        to: number;
+        steps: number;
+        startAngle: number;
+        progress: number;
+        mix: number;
+      } | undefined;
 
       const requestRender = () => {
         if (disposed || rafId !== 0) return;
@@ -220,9 +234,72 @@ export default function CdFlow(props: CdFlowProps) {
         return null;
       }
 
+      function selectDisc(index: number) {
+        if (index === activeIndex()) return;
+        currentPos = targetPos = index;
+        setActiveIndex(index);
+        tracklistRef?.scrollTo(0, 0);
+      }
+
+      function requestedDisc() {
+        return wrapIndex((spin?.from ?? activeIndex()) + pendingSteps, cases.length);
+      }
+
+      function finishSpin() {
+        selectDisc(requestedDisc());
+        pendingSteps = 0;
+        spin = undefined;
+        setTextOpacity(1);
+      }
+
+      function advanceSpin(dt: number) {
+        if (!open() || reducedMotion.matches) {
+          finishSpin();
+          return;
+        }
+        if (currentOpen < 1) return;
+
+        if (!spin) {
+          const from = activeIndex();
+          const requested = requestedDisc();
+          if (requested === from) {
+            pendingSteps = 0;
+            return;
+          }
+          if (!cases[requested].isCoverLoaded()) {
+            void cases[requested].loadCover();
+            return;
+          }
+          const angle = cases[from].discSpin.rotation.z;
+          spin = {
+            from, to: requested, steps: pendingSteps,
+            startAngle: Math.atan2(Math.sin(angle), Math.cos(angle)),
+            progress: 0, mix: 0,
+          };
+        }
+
+        // Reverse the current blend when the user navigates back to its start.
+        const forward = Math.sign(pendingSteps) === Math.sign(spin.steps);
+        const step = dt / 0.44;
+        const p = Math.max(0, Math.min(1, spin.progress + (forward ? step : -step)));
+        spin.progress = p;
+        spin.mix = (1 - Math.cos(Math.PI * p)) / 2;
+        selectDisc(p < 0.5 ? spin.from : spin.to);
+        setTextOpacity(Math.cos(Math.PI * p) ** 2);
+
+        // Right spins clockwise. Land upright regardless of the initial idle angle.
+        const endAngle = -Math.sign(spin.steps) * Math.PI * 2;
+        cases[activeIndex()].discSpin.rotation.z =
+          spin.startAngle + (endAngle - spin.startAngle) * spin.mix;
+        if (p === 0 || p === 1) {
+          if (p === 1) pendingSteps -= spin.steps;
+          spin = undefined;
+        }
+      }
+
       const onKeyDown = (e: KeyboardEvent) => {
         // Never hijack browser shortcuts (e.g. Alt+Left/Right history nav)
-        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
 
         if (e.key === "Escape" && open()) {
           e.preventDefault();
@@ -233,23 +310,39 @@ export default function CdFlow(props: CdFlowProps) {
           return;
         }
 
-        // Only handle carousel arrow keys when closed and focus is on the stage or document body
-        if (open()) return;
         const target = e.target as HTMLElement | null;
-        const allowedFocus =
+        const carouselFocus =
           !target ||
           target === document.body ||
           target === document.documentElement ||
           stageRef?.contains(target);
-        if (!allowedFocus) return;
-
-        if (e.key === "ArrowRight") {
+        if ((e.key === "Enter" && carouselFocus) || (e.key === " " && target === stageRef)) {
           e.preventDefault();
-          stepBy(1);
-        } else if (e.key === "ArrowLeft") {
-          e.preventDefault();
-          stepBy(-1);
+          if (e.repeat) return;
+          if (e.key === "Enter" && open()) {
+            // Honor the last arrow press even before the artwork finishes blending.
+            finishSpin();
+            titleRef?.click();
+          } else {
+            toggleOpen();
+          }
+          return;
         }
+
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        if (!carouselFocus && !(open() && target?.closest("[data-cd-tracklist], [data-cd-caption]"))) return;
+
+        e.preventDefault();
+        const direction = e.key === "ArrowRight" ? 1 : -1;
+        if (!open()) {
+          stepBy(direction);
+          return;
+        }
+
+        if (tracklistRef?.contains(target)) stageRef?.focus({ preventScroll: true });
+        pendingSteps += direction;
+        if (reducedMotion.matches) finishSpin();
+        requestRender();
       };
 
       const onWheel = (e: WheelEvent) => {
@@ -471,6 +564,7 @@ export default function CdFlow(props: CdFlowProps) {
         lastTime = now;
 
         const reduced = reducedMotion.matches;
+        if (pendingSteps || spin) advanceSpin(dt);
         const posDamp = reduced
           ? 1
           : 1 - Math.exp(-(isDragging ? 24 : 11) * dt);
@@ -570,9 +664,17 @@ export default function CdFlow(props: CdFlowProps) {
               currentRy * discTilt,
               0,
             );
+            // The active mesh changes at halfway. Swap the texture weights with it.
+            if (spin && isFocused) {
+              const outgoing = i === spin.from;
+              const other = cases[outgoing ? spin.to : spin.from];
+              cd.setDiscBlend(other.coverTexture, outgoing ? spin.mix : 1 - spin.mix);
+            } else {
+              cd.setDiscBlend(undefined, 0);
+            }
             cd.setDiscShadowOpacity(Math.max(0, (currentOpen - 0.5) / 0.5));
             if (isFocused && currentOpen > 0.45 && !reduced) {
-              cd.discSpin.rotation.z -= dt * 0.45;
+              if (!spin) cd.discSpin.rotation.z -= dt * 0.45;
               discSpinning = true;
             }
           } else {
@@ -666,7 +768,12 @@ export default function CdFlow(props: CdFlowProps) {
           </div>
         }
       >
-        <div class="relative">
+        <div class="relative lg:grid lg:grid-cols-1">
+          <div
+            aria-hidden="true"
+            class="cd-tint pointer-events-none fixed inset-0 -z-1 motion-safe:transition-[opacity,color] motion-safe:duration-[660ms,280ms]"
+            style={{ color: activeAlbum()?.accent, opacity: open() ? 0.13 : 0 }}
+          />
           <div
             ref={stageRef}
             data-cd-stage=""
@@ -675,15 +782,9 @@ export default function CdFlow(props: CdFlowProps) {
             aria-expanded={open()}
             aria-label={
               open()
-                ? `${activeAlbum()?.title ?? ""} disc and tracklist open. Press Enter or Escape to close.`
+                ? `${activeAlbum()?.title ?? ""} disc and tracklist open. Use Left and Right arrows to browse, Enter for the full release, Escape to return to the carousel.`
                 : `Music releases carousel, currently showing ${activeAlbum()?.title ?? ""}. Use Left and Right arrows to browse, Enter to open.`
             }
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                toggleOpen();
-              }
-            }}
             class="cd-stage relative h-[420px] w-full select-none touch-pan-y rounded-lg focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pink-400/70 sm:h-[500px] lg:h-[min(64vh,600px)]"
             style={{
               cursor:
@@ -717,7 +818,39 @@ export default function CdFlow(props: CdFlowProps) {
             />
           </div>
 
-          {/* Single-column tracklist shown on the right when the CD slides out */}
+          {/* Minimal caption: name, genre, and date */}
+          <Show when={activeAlbum()}>
+            {(album) => (
+              <div
+                data-cd-caption=""
+                aria-live="polite"
+                class="mt-4 text-center"
+                style={{ opacity: textOpacity() }}
+              >
+                <a
+                  ref={titleRef}
+                  href={`/music/${album().id}`}
+                  class="inline-block text-2xl font-semibold text-white transition-colors hover:text-pink-300 sm:text-3xl"
+                >
+                  {album().title}
+                </a>
+                <div
+                  ref={genreRef}
+                  class="mx-auto mt-1 w-fit text-base font-medium text-zinc-300"
+                >
+                  {album().genre.join(", ")}
+                </div>
+                <div
+                  ref={dateRef}
+                  class="mx-auto mt-0.5 w-fit text-sm text-zinc-400"
+                >
+                  {formatDate(album().date)}
+                </div>
+              </div>
+            )}
+          </Show>
+
+          {/* On desktop, center the tracklist within the stage row. */}
           <Show when={open() && activeAlbum()}>
             {(album) => (
               <div
@@ -725,13 +858,16 @@ export default function CdFlow(props: CdFlowProps) {
                 onWheel={(e) => e.stopPropagation()}
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => e.stopPropagation()}
-                class="mt-6 lg:absolute lg:top-1/2 lg:right-4 lg:mt-0 lg:w-[40%] lg:-translate-y-1/2 lg:pl-4"
+                class="mt-6 lg:absolute lg:top-1/2 lg:right-4 lg:row-start-1 lg:row-end-2 lg:mt-0 lg:w-[40%] lg:-translate-y-1/2 lg:pl-4"
                 style={{
+                  opacity: textOpacity(),
+                  "--accent": album().accent,
                   animation:
-                    "cd-tracklist-in 260ms cubic-bezier(0.22, 1, 0.36, 1) 360ms both",
+                    "cd-tracklist-in 260ms cubic-bezier(0.22, 1, 0.36, 1) 360ms backwards",
                 }}
               >
                 <ol
+                  ref={tracklistRef}
                   class="max-h-[340px] overflow-y-auto pr-2 lg:max-h-[min(460px,calc(64vh-72px))]"
                   style={{
                     "scrollbar-width": "thin",
@@ -740,21 +876,22 @@ export default function CdFlow(props: CdFlowProps) {
                 >
                   <For each={album().tracklist}>
                     {(track, i) => (
-                      <li class="flex items-baseline justify-between gap-3 border-b border-white/[0.08] py-2 text-sm">
+                      <li class="border-b border-white/[0.08] text-sm">
                         <a
                           href={track.link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          class="truncate text-zinc-200 transition-colors hover:text-pink-300"
+                          class="group flex items-center gap-2 py-2 text-zinc-200 transition-colors hover:text-(--accent) sm:gap-3"
                         >
-                          <span class="mr-2.5 font-mono text-xs text-zinc-500">
+                          <span class="font-mono text-xs text-zinc-500">
                             {String(i() + 1).padStart(2, "0")}
                           </span>
-                          {track.name}
+                          <span class="min-w-0 flex-1">{track.name}</span>
+                          {track.waveform && <TrackWaveform levels={track.waveform} compact />}
+                          <span class="shrink-0 font-mono text-xs text-zinc-400">
+                            {track.length}
+                          </span>
                         </a>
-                        <span class="shrink-0 font-mono text-xs text-zinc-500">
-                          {track.length}
-                        </span>
                       </li>
                     )}
                   </For>
@@ -771,33 +908,6 @@ export default function CdFlow(props: CdFlowProps) {
             )}
           </Show>
         </div>
-
-        {/* Minimal caption: name, genre, and date */}
-        <Show when={activeAlbum()}>
-          {(album) => (
-            <div data-cd-caption="" class="mt-4 text-center">
-              <a
-                ref={titleRef}
-                href={`/music/${album().id}`}
-                class="inline-block text-2xl font-semibold text-white transition-colors hover:text-pink-300 sm:text-3xl"
-              >
-                {album().title}
-              </a>
-              <div
-                ref={genreRef}
-                class="mx-auto mt-1 w-fit text-base font-medium text-zinc-300"
-              >
-                {album().genre.join(", ")}
-              </div>
-              <div
-                ref={dateRef}
-                class="mx-auto mt-0.5 w-fit text-sm text-zinc-400"
-              >
-                {formatDate(album().date)}
-              </div>
-            </div>
-          )}
-        </Show>
       </Show>
     </div>
   );

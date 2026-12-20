@@ -1,5 +1,6 @@
 ---
 title: Ephemeral
+accent: "#ee4845"
 date: Oct 10, 2022
 genre:
   - Ambient
@@ -8,21 +9,27 @@ tracklist:
   - name: EPHM-01
     link: https://open.spotify.com/track/7zF16OO2oJDHLyUSC9tT2c
     length: "2:26"
+    waveform: "8ydaeybatmabtc9eya9ns99yg8bzd8exb9qqbcxabbd9byc9bnt9dd98exbavj9dzd9fwc9mrecshbcwbagva9vk99ga8cx5"
   - name: EPHM-02
     link: https://open.spotify.com/track/50p7g64aKnfUjPwntExGFs
     length: "1:47"
+    waveform: "5bhqebemjkxwtifrkpnarjlnqhojohllncufpokvhkjkrgimhjsgofkmhioorlnolayjwpqttvtvtutwsusrzvsssuqruth5"
   - name: EPHM-03
     link: https://open.spotify.com/track/0mepaFVxYJhlVWvHcuPoez
     length: "2:15"
+    waveform: "imoptrxstmkffclnprtvvwqttvurqkjgeehfdcdfeefgelnorqnvwztrpoiiedccccfmnquttxvxuvpmjeeaa76543221110"
   - name: EPHM-04
     link: https://open.spotify.com/track/3mT1Ocn7YndvzlliMFnrnr
     length: "1:41"
+    waveform: "9nikcqnlrwqkrjmstnnvyotqptilhgltkozkmpmormsttrtvlttsumttqtpkzpntxjpvpjkogomsptmpwrnkidiikhkkje84"
   - name: EPHM-05
     link: https://open.spotify.com/track/3qMgyj1AgzZDiI6BJU91Yj
     length: "0:43"
+    waveform: "8iklkqvqmpnnklprrpjkmmlnpoiiopllmnonolqmkjkmmklmmkjkmmlllljlzsorrsmknnjmrhjpnnliceooifdda89clpke"
   - name: EPHM-06
     link: https://open.spotify.com/track/6wgb0ydSUklT8gNiDIvhqP
     length: "1:07"
+    waveform: "7fkf56eii87lk7an9aqnadlkfhndjudcmtfmjbkkckeibnjplpqatjojdsqppelscvqlkwmnkoklmemonhhszkmjonsriief"
 links:
   bandcamp: https://amanharwara.bandcamp.com/album/ephemeral
   spotify: https://open.spotify.com/album/6lmweBGOudwzk3XMvy5LIL

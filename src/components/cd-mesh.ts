@@ -81,6 +81,8 @@ export interface CdCaseObject {
   lidPivot: Group;
   discGroup: Group;
   discSpin: Group;
+  readonly coverTexture: Texture | undefined;
+  setDiscBlend: (other: Texture | undefined, amount: number) => void;
   setDim: (dim: number) => void;
   setCaseOpacity: (alpha: number) => void;
   setDiscShadowOpacity: (alpha: number) => void;
@@ -643,6 +645,8 @@ export function createCdCaseObject(
 
   let discBuilt = false;
   let discShadowMat: MeshBasicMaterial | undefined;
+  const otherCover = { value: null as Texture | null };
+  const coverMix = { value: 0 };
   function ensureDisc() {
     if (discBuilt) return;
     discBuilt = true;
@@ -662,6 +666,25 @@ export function createCdCaseObject(
         envMapIntensity: 1.45,
       }),
     );
+
+    // Blend the printed artwork before lighting, leaving the physical finish intact.
+    discMat.onBeforeCompile = (shader) => {
+      shader.uniforms.otherCover = otherCover;
+      shader.uniforms.coverMix = coverMix;
+      shader.fragmentShader = `
+        uniform sampler2D otherCover;
+        uniform float coverMix;
+        ${shader.fragmentShader}
+      `.replace("#include <map_fragment>", `
+        #ifdef USE_MAP
+          vec4 artwork = texture2D(map, vMapUv);
+          if (coverMix > 0.0) {
+            artwork = mix(artwork, texture2D(otherCover, vMapUv), coverMix);
+          }
+          diffuseColor *= artwork;
+        #endif
+      `);
+    };
 
     const discFace = new Mesh(shared.geos.discFace, discMat);
     discSpin.add(discFace);
@@ -801,6 +824,11 @@ export function createCdCaseObject(
     lidPivot,
     discGroup,
     discSpin,
+    get coverTexture() { return coverTex; },
+    setDiscBlend(other, amount) {
+      otherCover.value = other ?? null;
+      coverMix.value = other ? amount : 0;
+    },
     setDim,
     setCaseOpacity,
     setDiscShadowOpacity,

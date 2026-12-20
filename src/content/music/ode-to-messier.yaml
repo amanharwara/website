@@ -1,5 +1,6 @@
 ---
 title: Ode To Messier
+accent: "#839caa"
 date: October 22, 2020
 genre:
   - Ambient
@@ -12,66 +13,87 @@ tracklist:
   - name: Crab Nebula
     link: https://open.spotify.com/track/3Y0YtB2z2t1V6ECwZYHbwa
     length: "1:48"
+    waveform: "hqljggkqkqpomkutzqpnlmmrljmmlwvrtorlllksjonuxurorlkknlnpirztrrqipklllmnrxyqpmmnisjjlkowzroll9754"
   - name: Butterfly Cluster
     link: https://open.spotify.com/track/7dT5L0vXRq6qlMIsnmE84m
     length: "3:04"
+    waveform: "8dnjnojkkjkmmkjmqmmklmnloqopnpnlqkmjkjljkkkmjgkhkiighgjeimkiioghkkgmsuutrxxqmtvvztmvtwrosqtwuuqf"
   - name: Ptolemy Cluster
     link: https://open.spotify.com/track/5Az1z5G1gXZDFkyRfX6SR9
     length: "1:55"
+    waveform: "5hmppolklkhgcbgffkrusrmqlkrnikgqvssnkfhjpnjjdefsytnjhjgjmiddehgktsqokhhpqsxonhhkojddkqqnwztmdd62"
   - name: Lagoon Nebula
     link: https://open.spotify.com/track/6vB2MHUbNMZa43D2hruYME
     length: "1:44"
+    waveform: "thnnuomqsnjwlnedaqg5dgbarl9fhpupjumnkwnmorngehnsgimddctf4laff8kxn8ijifzoimrmksroltighrigcffgdfdd"
   - name: Great Globular Cluster In Hercules
     link: https://open.spotify.com/track/3sSakKcRaPOqF7KQt2kDae
     length: "3:36"
+    waveform: "15mqmoyvtpuqnlnoqronnqvpsusqnonnoqpnoqrqrqpzwuqqroopprsropoosqoorxwrupqnporqoomopnnoooqquqti9531"
   - name: Eagle Nebula
     link: https://open.spotify.com/track/0E2zlSgqyqrYxa1JWFaFNx
     length: "1:36"
+    waveform: "fmlgeggec8877777nnmliieeqzxuuuuorielkkgic8779998jpjibeddbd787776nmnljhhgffgggffghghgihihhhghhh81"
   - name: Omega Nebula / Swan Nebula
     link: https://open.spotify.com/track/2AfgpBQ2IwvELjWqtmqT4B
     length: "2:08"
+    waveform: "afechfehgeiigihiihfjjijuppqnnqrsrsurrssrrwsssospmsoqqrortustspporsrwvvyzqsrorqnnigigcb8653221111"
   - name: Trifid Nebula
     link: https://open.spotify.com/track/5ra1DS65z2WSxoaJwOSs7a
     length: "1:55"
+    waveform: "elnnmsysvyrrytoxvqvyrsxwvzytvuqrwtsvxntwsqusorrosuvsvnmqqooqolllnlmnklmlnqppslqqtqromkllnqkda757"
   - name: Sagittarius Cluster
     link: https://open.spotify.com/track/1geVTdfWYE41UdXWjzrlXp
     length: "1:35"
+    waveform: "bmtupuuttrtqvztqvuswwsttqrupuxvouurrxwwxswyrnjhifgfgefccdddifeedfgdcdedccddedeecntecclsvqrosjmoi"
   - name: Andromeda
     link: https://open.spotify.com/track/4oY1YAlLWwCfJqEjA118QW
     length: "3:14"
+    waveform: "8aadbgcljijgnanapglmnqlwjncmhjmjngqfrgmnmnkslwmtqrusrqxpworsnlmsnwnvssrqqjsmvqtqsuqrislzttrrled7"
   - name: Triangulum Galaxy
     link: https://open.spotify.com/track/5SfTKWMSCQVyVFRNQv8sEx
     length: "2:40"
+    waveform: "hgkkgijgfjihiihhmigkjiikjjhhkijkhhijhikhhkifihggkigmtyullnnknmjnmkmqkmsklnqxzmkjolksnmnosrjmojmn"
   - name: Orion Nebula
     link: https://open.spotify.com/track/7eMUFBn0ygFSI9DYuotNIz
     length: "5:36"
+    waveform: "bbdbccbcadccccsoslrnvmrotupifrjfdhmgfdhifqmsppqqsnrmznpfhffegjfefhkehntsmqlulqktppea854322110000"
   - name: De Mairan's Nebula
     link: https://open.spotify.com/track/57xfakEI8VHnLXH1d8ozv3
     length: "3:51"
+    waveform: "8agcfbhfhfkfhekhhdkjkmrnkmpmnjkiiehdddfcgggfilonrrrqsuuruutqrqrnonnjkjkiikljmsttsxttuzvsuyvtuxum"
   - name: Pleiades
     link: https://open.spotify.com/track/6hljM6WiSCRgeSCTIW5Bjc
     length: "2:56"
+    waveform: "24458899899aefhgfggghggjonlmihglmnqjhgggghgggghqommihgkmnqlhgggfggghggoommkhhimoorxzxvutwzqa5321"
   - name: Whirlpool Galaxy I
     link: https://open.spotify.com/track/5orUlDe4sWXEqIikBd53Po
     length: "1:00"
+    waveform: "cmstqolhhikjhjiikhimvzvqomifhgghllihhilswtrqmnmkjjikkiijjkouolmjiihifhfhjlkkiilkidb9755543322221"
   - name: Whirlpool Galaxy II
     link: https://open.spotify.com/track/2Hdas1Leezj6bzEdFm6EkM
     length: "3:36"
+    waveform: "nompiilgllopqornrnmlrnuojjjqmqupwskzoonjvootnmkhmrmppjjfljozxsootttwtsnjpwrusrojjtozwnosrvolc942"
   - name: Leo Triplet
     link: https://open.spotify.com/track/2A8Lc68rExF3SuSdu8xUay
     length: "2:08"
+    waveform: "9a8abbdgfjlmommnnommpoqqtzqnsrqtrrppmusotsrsqprqurmmnlmnnmknmimmlnlmpnnoxzropqqrppqrnrpmssqrod41"
   - name: Phantom Galaxy
     link: https://open.spotify.com/track/68Mx5vcEwmC5gA2kalFx1o
     length: "4:00"
+    waveform: "orzzwtrwstvwxwwsutswwzwtvsvuqqsprqmmlonnomnmsrpsnnnopmnlnonoonmqqqrommmnmllmonoomnqorsupkfc96543"
   - name: Cetus A
     link: https://open.spotify.com/track/7sGV4k7idgz1VgXBM895RW
     length: "3:55"
+    waveform: "igegonrqoqropsqppspokjjkijpooqqprqozrqptqoppnniipopopnpppnppptroprpljihjijqqopqpprspppoppnqqqnlk"
   - name: Bode's Galaxy
     link: https://open.spotify.com/track/4KOWw7ToBsQTPaql3y5FOq
     length: "2:48"
+    waveform: "dklllkmlkjlmkijtmlknqnmqwrtvsvvytustvtuyyvvtvursrspnmnolpppouvtusutwtttruruvzytvttusssrkhdb97654"
   - name: Spindle Galaxy
     link: https://open.spotify.com/track/21OuwuqJd7GN0X6KuK5S2M
     length: "9:36"
+    waveform: "deelrlololnooonnnotggijkmkklukllkmljhggqlkllklkjklmllqvxzvxxomnnnnmmnmnornprnmmnmnnnnroieb975321"
 links:
   bandcamp: https://amanharwara.bandcamp.com/album/ode-to-messier
   spotify: https://open.spotify.com/album/4q2vhfX1DwIRUUoLgiwqTZ
