@@ -2,6 +2,7 @@ import { computeClosedCoverRect } from "./cd-flow-math";
 
 interface MusicVtItem {
   id: string;
+  coverUrl: string;
   title: string;
   genre: string[];
   dateLabel: string;
@@ -18,7 +19,7 @@ export type WarmReturnHook = (
   host: HTMLElement,
   focusId: string | null,
   stageW: number,
-  stageH: number
+  stageH: number,
 ) => boolean;
 
 const STORAGE_KEY = "music:last-id";
@@ -78,7 +79,9 @@ function clearProxy() {
   for (const el of proxy.querySelectorAll<HTMLElement>("[data-vt-slot]")) {
     el.style.viewTransitionName = "";
   }
-  const proxyCaption = proxy.querySelector<HTMLElement>("[data-vt-caption-wrap]");
+  const proxyCaption = proxy.querySelector<HTMLElement>(
+    "[data-vt-caption-wrap]",
+  );
   if (proxyCaption) proxyCaption.style.visibility = "";
   proxy.classList.add("hidden");
   proxy.style.opacity = "";
@@ -95,6 +98,9 @@ function mountEnterFromOtherPage(gen: number) {
   activeReturnWarm = !!warmReattachHook?.(host, null, stageW, stageH);
 
   if (activeReturnWarm) {
+    document
+      .querySelector<HTMLElement>("[data-cd-flow-shell]")
+      ?.setAttribute("data-cd-returning", "");
     activeColdEnter = false;
     host.style.opacity = "1";
     host.style.transition = "";
@@ -117,6 +123,9 @@ function mountEnterFromOtherPage(gen: number) {
 }
 
 function mountReturnProxy(id: string, gen: number) {
+  document
+    .querySelector<HTMLElement>("[data-cd-flow-shell]")
+    ?.setAttribute("data-cd-returning", "");
   const dataEl = document.getElementById("music-vt-data");
   const proxy = document.getElementById("music-vt-proxy");
   const stage = document.querySelector<HTMLElement>("[data-cd-stage]");
@@ -137,7 +146,9 @@ function mountReturnProxy(id: string, gen: number) {
   const stageH = Math.max(1, stage.clientHeight);
   const rect = computeClosedCoverRect(stageW, stageH);
 
-  activeReturnWarm = !!(host && warmReattachHook?.(host, album.id, stageW, stageH));
+  activeReturnWarm = !!(
+    host && warmReattachHook?.(host, album.id, stageW, stageH)
+  );
 
   const cover = proxy.querySelector<HTMLImageElement>("[data-vt-slot='cover']");
   const title = proxy.querySelector<HTMLElement>("[data-vt-slot='title']");
@@ -145,7 +156,7 @@ function mountReturnProxy(id: string, gen: number) {
   const date = proxy.querySelector<HTMLElement>("[data-vt-slot='date']");
 
   if (cover) {
-    cover.src = `/assets/music/${album.id}.webp`;
+    cover.src = album.coverUrl;
     cover.alt = `Cover art for ${album.title}`;
     cover.style.left = `${rect.left}px`;
     cover.style.top = `${rect.top}px`;
@@ -187,9 +198,13 @@ function mountReturnProxy(id: string, gen: number) {
 
     const curProxy = document.getElementById("music-vt-proxy");
     if (curProxy) {
-      const proxyCaption = curProxy.querySelector<HTMLElement>("[data-vt-caption-wrap]");
+      const proxyCaption = curProxy.querySelector<HTMLElement>(
+        "[data-vt-caption-wrap]",
+      );
       if (proxyCaption) proxyCaption.style.visibility = "hidden";
-      for (const el of curProxy.querySelectorAll<HTMLElement>("[data-vt-slot]")) {
+      for (const el of curProxy.querySelectorAll<HTMLElement>(
+        "[data-vt-slot]",
+      )) {
         el.style.viewTransitionName = "";
       }
     }
@@ -223,7 +238,7 @@ function mountReturnProxy(id: string, gen: number) {
 }
 
 export function registerOutgoingMusicTransition(
-  fn: ((targetId: string) => void) | null
+  fn: ((targetId: string) => void) | null,
 ) {
   outgoingHook = fn;
 }
@@ -252,7 +267,8 @@ export function waitForColdReturnTransition(): Promise<void> | null {
   if (!activeReturnId && !activeColdEnter) return null;
   const finishPromise = returnFinished;
   return finishPromise.then(
-    () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    () =>
+      new Promise<void>((resolve) => requestAnimationFrame(() => resolve())),
   );
 }
 
@@ -303,7 +319,9 @@ export function markReturningCdReady(id: string | null) {
       return;
     }
 
-    const proxyCaption = proxy.querySelector<HTMLElement>("[data-vt-caption-wrap]");
+    const proxyCaption = proxy.querySelector<HTMLElement>(
+      "[data-vt-caption-wrap]",
+    );
     if (proxyCaption) proxyCaption.style.visibility = "hidden";
 
     for (const el of proxy.querySelectorAll<HTMLElement>("[data-vt-slot]")) {
@@ -347,10 +365,13 @@ export function initMusicViewTransitions() {
 
       if (e.loader) {
         const origLoader = e.loader;
-        const coverUrl = `/assets/music/${fromAlbum}.webp`;
+        const coverUrl = document.querySelector<HTMLElement>(
+          "[data-music-cover-url]",
+        )?.dataset.musicCoverUrl;
         e.loader = async () => {
           await origLoader();
           const img = new Image();
+          if (!coverUrl) return;
           img.src = coverUrl;
           await img.decode().catch(() => {});
         };

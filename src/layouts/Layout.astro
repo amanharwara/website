@@ -9,10 +9,7 @@ const { title, viewTransitions = false, wide = false } = Astro.props;
 
 import { ClientRouter } from "astro:transitions";
 import "../styles/tailwind.css";
-import "@fontsource/inter/400.css";
-import "@fontsource/inter/500.css";
-import "@fontsource/inter/600.css";
-import Gradient from "../components/Gradient/GradientComponent";
+import "../styles/inter.css";
 ---
 
 <!DOCTYPE html>
@@ -27,6 +24,7 @@ import Gradient from "../components/Gradient/GradientComponent";
       content="I'm a software developer from India, usually working with web technologies. I also dabble in making ambient & electronic music."
     />
     <title>{title}</title>
+    <slot name="head" />
     {viewTransitions && <ClientRouter />}
   </head>
   <body
@@ -38,7 +36,7 @@ import Gradient from "../components/Gradient/GradientComponent";
     ]}
   >
     <slot />
-    <Gradient client:idle transition:persist="bg-gradient" />
+    <div class="ambient-gradient" aria-hidden="true" transition:persist="bg-gradient"></div>
     {
       viewTransitions && (
         <script>
@@ -57,7 +55,7 @@ import Gradient from "../components/Gradient/GradientComponent";
 
   html,
   body {
-    font-family: "Inter", sans-serif;
+    font-family: "Inter Variable", "Inter", sans-serif;
     min-height: 100vh;
     min-height: 100svh;
   }
@@ -82,6 +80,24 @@ import Gradient from "../components/Gradient/GradientComponent";
       mix-blend-mode: overlay;
       opacity: 0.4;
     }
+  }
+
+  .ambient-gradient {
+    position: fixed;
+    inset: -20%;
+    z-index: -2;
+    pointer-events: none;
+    opacity: 0.18;
+    background: radial-gradient(ellipse at 15% 25%, #043D5D, transparent 60%),
+      radial-gradient(ellipse at 85% 65%, #032E46, transparent 60%),
+      radial-gradient(ellipse at 65% 10%, #172554, transparent 65%), #0f172a;
+    animation: ambient-drift 40s ease-in-out infinite alternate;
+  }
+  @keyframes ambient-drift {
+    to { transform: translate3d(5%, -4%, 0) rotate(6deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ambient-gradient { animation: none; }
   }
 
   :global(::view-transition-group(*)) {

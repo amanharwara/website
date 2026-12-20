@@ -1,5 +1,12 @@
-import { For, Show, createMemo, createSignal, onCleanup, onMount } from "solid-js";
-import * as THREE from "three";
+import {
+  For,
+  Show,
+  createMemo,
+  createSignal,
+  onCleanup,
+  onMount,
+} from "solid-js";
+import { Object3D, Raycaster, Vector2, Vector3 } from "three";
 import { type CdCaseObject } from "./cd-mesh";
 import { acquireCdScene } from "./cd-scene-cache";
 import { computeFlowPose3D, shortestDelta, wrapIndex } from "./cd-flow-math";
@@ -15,7 +22,7 @@ export interface MusicAlbum {
   title: string;
   date: string;
   genre: string[];
-  description: string;
+  coverUrl: string;
   tracklist: { name: string; link: string; length: string }[];
 }
 
@@ -124,11 +131,12 @@ export default function CdFlow(props: CdFlowProps) {
     const initScene = () => {
       if (disposed || !canvasHostRef || !stageRef) return;
 
-      const focusTargetId = returningId ?? props.items[initialIndex]?.id ?? null;
-      let focusCoverLoaded = !waitCold;
-      let readyNotified = !waitCold;
+      const focusTargetId =
+        returningId ?? props.items[initialIndex]?.id ?? null;
+      let focusCoverLoaded = false;
+      let readyNotified = false;
 
-      const cached = acquireCdScene(props.items, (loadedId) => {
+      const cached = acquireCdScene(props.items, currentPos, (loadedId) => {
         if (focusTargetId && loadedId === focusTargetId) {
           focusCoverLoaded = true;
         }
@@ -151,10 +159,12 @@ export default function CdFlow(props: CdFlowProps) {
         if (focusCase?.isCoverLoaded()) focusCoverLoaded = true;
       }
 
-      const raycaster = new THREE.Raycaster();
-      const pointerNdc = new THREE.Vector2();
+      const raycaster = new Raycaster();
+      const pointerNdc = new Vector2();
       const hoverLift = new Float32Array(cases.length);
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      );
 
       let compact = window.innerWidth < 1024;
       let rafId = 0;
@@ -191,10 +201,10 @@ export default function CdFlow(props: CdFlowProps) {
         raycaster.setFromCamera(pointerNdc, camera);
         const hits = raycaster.intersectObjects(
           cases.filter((c) => c.root.visible).map((c) => c.root),
-          true
+          true,
         );
         for (const hit of hits) {
-          let obj: THREE.Object3D | null = hit.object;
+          let obj: Object3D | null = hit.object;
           let hidden = false;
           while (obj) {
             if (!obj.visible) {
@@ -257,7 +267,8 @@ export default function CdFlow(props: CdFlowProps) {
         const discreteWheel =
           !isHoriz &&
           e.deltaX === 0 &&
-          (e.deltaMode !== 0 || (Math.abs(px) >= 85 && Math.abs(px) % 10 === 0));
+          (e.deltaMode !== 0 ||
+            (Math.abs(px) >= 85 && Math.abs(px) % 10 === 0));
 
         if (discreteWheel) {
           stepBy(dir);
@@ -276,7 +287,11 @@ export default function CdFlow(props: CdFlowProps) {
         window.clearTimeout(snapTimer);
         snapTimer = window.setTimeout(() => {
           let snapped = Math.round(targetPos);
-          if (wheelStartPos !== null && snapped === wheelStartPos && Math.abs(wheelCarry) > 28) {
+          if (
+            wheelStartPos !== null &&
+            snapped === wheelStartPos &&
+            Math.abs(wheelCarry) > 28
+          ) {
             snapped += wheelCarry > 0 ? 1 : -1;
           }
           clearWheelSnap();
@@ -310,7 +325,8 @@ export default function CdFlow(props: CdFlowProps) {
           }
           dragMoved = true;
           const now = performance.now();
-          dragVelocity = (e.clientX - dragLastX) / Math.max(1, now - dragLastTime);
+          dragVelocity =
+            (e.clientX - dragLastX) / Math.max(1, now - dragLastTime);
           dragLastX = e.clientX;
           dragLastTime = now;
           targetPos = dragStartPos - dx / (compact ? 185 : 250);
@@ -391,10 +407,10 @@ export default function CdFlow(props: CdFlowProps) {
         const half = useDisc ? 0.575 : 0.6;
         const z = useDisc ? 0 : 0.04;
         const corners = [
-          new THREE.Vector3(cx - half, half, z),
-          new THREE.Vector3(cx + half, half, z),
-          new THREE.Vector3(cx - half, -half, z),
-          new THREE.Vector3(cx + half, -half, z),
+          new Vector3(cx - half, half, z),
+          new Vector3(cx + half, half, z),
+          new Vector3(cx - half, -half, z),
+          new Vector3(cx + half, -half, z),
         ];
         let minX = Infinity;
         let maxX = -Infinity;
@@ -422,7 +438,9 @@ export default function CdFlow(props: CdFlowProps) {
         if (cd && outgoingCoverRef) {
           const rect = projectCoverRect(cd);
           if (rect) {
-            outgoingCoverRef.src = `/assets/music/${targetId}.webp`;
+            outgoingCoverRef.src = props.items.find(
+              (item) => item.id === targetId,
+            )!.coverUrl;
             outgoingCoverRef.style.left = `${rect.left}px`;
             outgoingCoverRef.style.top = `${rect.top}px`;
             outgoingCoverRef.style.width = `${rect.width}px`;
@@ -431,9 +449,12 @@ export default function CdFlow(props: CdFlowProps) {
             outgoingCoverRef.style.viewTransitionName = `music-cover-${targetId}`;
           }
         }
-        if (titleRef) titleRef.style.viewTransitionName = `music-title-${targetId}`;
-        if (genreRef) genreRef.style.viewTransitionName = `music-genre-${targetId}`;
-        if (dateRef) dateRef.style.viewTransitionName = `music-date-${targetId}`;
+        if (titleRef)
+          titleRef.style.viewTransitionName = `music-title-${targetId}`;
+        if (genreRef)
+          genreRef.style.viewTransitionName = `music-genre-${targetId}`;
+        if (dateRef)
+          dateRef.style.viewTransitionName = `music-date-${targetId}`;
       });
 
       document.addEventListener("keydown", onKeyDown);
@@ -450,7 +471,9 @@ export default function CdFlow(props: CdFlowProps) {
         lastTime = now;
 
         const reduced = reducedMotion.matches;
-        const posDamp = reduced ? 1 : 1 - Math.exp(-(isDragging ? 24 : 11) * dt);
+        const posDamp = reduced
+          ? 1
+          : 1 - Math.exp(-(isDragging ? 24 : 11) * dt);
         const tiltDamp = reduced ? 1 : 1 - Math.exp(-10 * dt);
 
         if (Math.abs(targetPos - currentPos) < 0.0005 && !isDragging) {
@@ -498,12 +521,15 @@ export default function CdFlow(props: CdFlowProps) {
         for (let i = 0; i < cases.length; i++) {
           const cd = cases[i];
           const delta = shortestDelta(i, currentPos, cases.length);
+          if (Math.abs(delta) <= 3.5 && focusCoverLoaded) void cd.loadCover();
           const pose = computeFlowPose3D(delta, currentOpen, compact);
           cd.root.visible = pose.visible;
           if (!pose.visible) continue;
 
           const wantLift =
-            !reduced && hovered === i && i !== nearest && currentOpen < 0.1 ? 0.09 : 0;
+            !reduced && hovered === i && i !== nearest && currentOpen < 0.1
+              ? 0.09
+              : 0;
           if (Math.abs(wantLift - hoverLift[i]) < 0.0005) {
             hoverLift[i] = wantLift;
           } else {
@@ -513,29 +539,36 @@ export default function CdFlow(props: CdFlowProps) {
 
           const isFocused = i === nearest && Math.abs(delta) < 0.2;
           const closedTilt = isFocused ? Math.max(0, 1 - currentOpen * 2) : 0;
-          const discTilt = isFocused ? Math.max(0, (currentOpen - 0.5) * 1.4) : 0;
+          const discTilt = isFocused
+            ? Math.max(0, (currentOpen - 0.5) * 1.4)
+            : 0;
 
           cd.root.position.set(pose.x, pose.y + hoverLift[i], pose.z);
           cd.root.rotation.set(
             pose.rotX + currentRx * closedTilt,
             pose.rotY + currentRy * closedTilt,
-            0
+            0,
           );
           cd.root.scale.setScalar(pose.scale);
 
-          cd.caseGroup.position.set(pose.caseOffsetX, pose.caseOffsetY, pose.caseOffsetZ);
+          cd.caseGroup.position.set(
+            pose.caseOffsetX,
+            pose.caseOffsetY,
+            pose.caseOffsetZ,
+          );
           cd.caseGroup.rotation.set(0, pose.caseRotY, 0);
           cd.lidPivot.rotation.y = pose.lidAngle;
           cd.setCaseOpacity(pose.caseOpacity);
 
           cd.discGroup.visible = pose.discVisible;
           if (pose.discVisible) {
+            cd.ensureDisc();
             cd.discGroup.position.set(pose.discOffsetX, 0, pose.discOffsetZ);
             cd.discGroup.scale.setScalar(pose.discScale);
             cd.discGroup.rotation.set(
               currentRx * discTilt,
               currentRy * discTilt,
-              0
+              0,
             );
             cd.setDiscShadowOpacity(Math.max(0, (currentOpen - 0.5) / 0.5));
             if (isFocused && currentOpen > 0.45 && !reduced) {
@@ -552,6 +585,10 @@ export default function CdFlow(props: CdFlowProps) {
         renderer.render(scene, camera);
         if (!readyNotified && focusCoverLoaded) {
           readyNotified = true;
+          performance.mark("cd-focused-cover-frame");
+          const poster =
+            stageRef?.querySelector<HTMLElement>("[data-cd-poster]");
+          if (poster) poster.style.opacity = "0";
           markReturningCdReady(returningId);
         }
 
@@ -564,13 +601,12 @@ export default function CdFlow(props: CdFlowProps) {
           currentRx !== targetRx ||
           currentRy !== targetRy ||
           anyLiftMoving ||
-          discSpinning ||
-          !readyNotified;
+          discSpinning;
 
         if (stillMoving && !disposed) {
           rafId = requestAnimationFrame(animate);
         }
-      };
+      }
 
       requestRender();
 
@@ -615,7 +651,7 @@ export default function CdFlow(props: CdFlowProps) {
               {(album) => (
                 <a href={`/music/${album.id}`} class="block">
                   <img
-                    src={`/assets/music/${album.id}.webp`}
+                    src={album.coverUrl}
                     alt={`Cover art for ${album.title}`}
                     class="aspect-square w-full"
                   />
@@ -648,18 +684,35 @@ export default function CdFlow(props: CdFlowProps) {
                 toggleOpen();
               }
             }}
-            class="relative h-[420px] w-full select-none touch-pan-y rounded-lg focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pink-400/70 sm:h-[500px] lg:h-[min(64vh,600px)]"
+            class="cd-stage relative h-[420px] w-full select-none touch-pan-y rounded-lg focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pink-400/70 sm:h-[500px] lg:h-[min(64vh,600px)]"
             style={{
-              cursor: hoveredIndex() !== null ? "pointer" : open() ? "default" : "grab",
+              cursor:
+                hoveredIndex() !== null
+                  ? "pointer"
+                  : open()
+                    ? "default"
+                    : "grab",
             }}
           >
-            <div ref={canvasHostRef} data-cd-canvas-host="" class="h-full w-full" />
+            <div
+              ref={canvasHostRef}
+              data-cd-canvas-host=""
+              class="h-full w-full"
+            />
             <img
-              ref={outgoingCoverRef}
-              src={activeAlbum() ? `/assets/music/${activeAlbum()!.id}.webp` : ""}
+              data-cd-poster=""
+              src={props.items[initialIndex]?.coverUrl}
               alt=""
               aria-hidden="true"
-              decoding="sync"
+              width="768"
+              height="768"
+              loading="eager"
+              class="cd-poster pointer-events-none absolute object-cover"
+            />
+            <img
+              ref={outgoingCoverRef}
+              alt=""
+              aria-hidden="true"
               class="pointer-events-none absolute top-0 left-0 block h-px w-px object-cover opacity-0"
             />
           </div>
@@ -674,7 +727,8 @@ export default function CdFlow(props: CdFlowProps) {
                 onClick={(e) => e.stopPropagation()}
                 class="mt-6 lg:absolute lg:top-1/2 lg:right-4 lg:mt-0 lg:w-[40%] lg:-translate-y-1/2 lg:pl-4"
                 style={{
-                  animation: "cd-tracklist-in 260ms cubic-bezier(0.22, 1, 0.36, 1) 360ms both",
+                  animation:
+                    "cd-tracklist-in 260ms cubic-bezier(0.22, 1, 0.36, 1) 360ms both",
                 }}
               >
                 <ol

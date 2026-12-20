@@ -1,8 +1,7 @@
 ---
 import { Image } from "astro:assets";
-import "../styles/tailwind.css";
-import "@fontsource/inter/400.css";
-import "@fontsource/inter/500.css";
+import "../styles/altus.css";
+import "../styles/inter.css";
 import Github from "../icons/Github.astro";
 import chatImg from "../assets/altus/chat.webp";
 import accountsImg from "../assets/altus/features/accounts.webp";
@@ -51,7 +50,7 @@ const platforms = [
     <link rel="icon" type="image/svg+xml" href="/assets/altus/icon.svg" />
     <title>Altus — Desktop client for WhatsApp</title>
   </head>
-  <body class="m-0 bg-[radial-gradient(ellipse_70%_24%_at_85%_7%,#302b6370,transparent),linear-gradient(#0f0c29,#0f0c29)] font-[family-name:Inter,sans-serif] text-base leading-[1.65] text-[#f6f5ff] antialiased selection:bg-[#627bd8] selection:text-white [&_:is(a,button,summary)]:[-webkit-tap-highlight-color:transparent] [&_:is(a,button,summary):focus-visible]:outline-2 [&_:is(a,button,summary):focus-visible]:outline-offset-[6px] [&_:is(a,button,summary):focus-visible]:outline-[#8ebcff] motion-reduce:[&_*]:transition-none">
+  <body class="m-0 bg-[radial-gradient(ellipse_70%_24%_at_85%_7%,#302b6370,transparent),linear-gradient(#0f0c29,#0f0c29)] font-[family-name:Inter_Variable,Inter,sans-serif] text-base leading-[1.65] text-[#f6f5ff] antialiased selection:bg-[#627bd8] selection:text-white [&_:is(a,button,summary)]:[-webkit-tap-highlight-color:transparent] [&_:is(a,button,summary):focus-visible]:outline-2 [&_:is(a,button,summary):focus-visible]:outline-offset-[6px] [&_:is(a,button,summary):focus-visible]:outline-[#8ebcff] motion-reduce:[&_*]:transition-none">
     <a class="absolute -top-[100px] left-5 z-10 bg-white px-5 py-3 text-[#0f0c29] focus:top-3" href="#main">Skip to content</a>
     <header class={pageWidth + " flex min-h-28 items-center justify-between gap-6 border-b border-[#ffffff12] max-[800px]:min-h-[88px]"}>
       <a class="inline-flex items-center gap-3 text-[1.6rem] font-medium leading-none tracking-[-.06em] max-[480px]:gap-[9px] max-[480px]:text-[1.4rem]" href="/altus" aria-label="Altus home">

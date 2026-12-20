@@ -87,7 +87,7 @@ const music = (await getCollection("music"))
     </div>
     <div class="order-4 col-span-2">
       <div class="flex flex-col gap-12 mb-12">
-        {music.map((project) => <MusicItem item={project} loadImageEager />)}
+        {music.map((project, index) => <MusicItem item={project} loadImageEager priority={index === 0} />)}
       </div>
       <LinkButton class="text-xl font-medium" href="/music">
         <ArrowRight className="w-7 h-7 text-zinc-400" /> All music

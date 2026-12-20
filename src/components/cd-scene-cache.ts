@@ -1,4 +1,10 @@
-import * as THREE from "three";
+import { textureLoadOrder } from "./cd-texture-priority";
+import {
+  NeutralToneMapping,
+  PerspectiveCamera,
+  Scene,
+  WebGLRenderer,
+} from "three";
 import {
   createCdCaseObject,
   createStudioLights,
@@ -12,9 +18,9 @@ import { registerWarmSceneReattach } from "./music-view-transition";
 export interface CachedCdScene {
   itemsKey: string;
   canvas: HTMLCanvasElement;
-  renderer: THREE.WebGLRenderer;
-  scene: THREE.Scene;
-  camera: THREE.PerspectiveCamera;
+  renderer: WebGLRenderer;
+  scene: Scene;
+  camera: PerspectiveCamera;
   shared: CdSharedResources;
   cases: CdCaseObject[];
   resize: (stageW: number, stageH: number) => void;
@@ -36,7 +42,8 @@ export function hasCachedCdScene(itemsKey?: string): boolean {
 
 export function acquireCdScene(
   items: CdMeshInput[],
-  onCoverLoad?: (id: string) => void
+  initialFocusIndex: number,
+  onCoverLoad?: (id: string) => void,
 ): CachedCdScene | null {
   onCoverLoadCallback = onCoverLoad ?? null;
   const key = makeItemsKey(items);
@@ -55,34 +62,54 @@ export function acquireCdScene(
   canvas.className = "block h-full w-full";
   canvas.dataset.cdCanvas = "";
 
-  let renderer: THREE.WebGLRenderer | null = null;
+  let renderer: WebGLRenderer | null = null;
   let shared: CdSharedResources | null = null;
   let cases: CdCaseObject[] = [];
 
   try {
-    renderer = new THREE.WebGLRenderer({
+    renderer = new WebGLRenderer({
       canvas,
       alpha: true,
       antialias: true,
       powerPreference: "high-performance",
-      preserveDrawingBuffer: true,
+      // Outgoing transitions use a DOM cover; warm returns render synchronously
+      // before snapshot capture, so the drawing buffer need not be preserved.
     });
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.toneMapping = NeutralToneMapping;
     renderer.toneMappingExposure = 1.0;
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(34, 2.5, 0.1, 30);
+    const scene = new Scene();
+    const camera = new PerspectiveCamera(34, 2.5, 0.1, 30);
     camera.position.set(0, 0.06, 3.65);
 
     shared = createStudioLights(scene, renderer);
     cases = items.map((item, idx) => {
       const cd = createCdCaseObject(item, idx, shared!, () =>
-        onCoverLoadCallback?.(item.id)
+        onCoverLoadCallback?.(item.id),
       );
       scene.add(cd.root);
       return cd;
+    });
+
+    const order = textureLoadOrder(items.length, initialFocusIndex);
+    const focus = cases[order[0]];
+    // Start neighbors only after the focused image is ready, avoiding decode/network contention.
+    void focus?.loadCover().then(() => {
+      for (const i of order.slice(1)) {
+        if (Math.abs(shortestDelta(i, initialFocusIndex, items.length)) <= 3)
+          void cases[i].loadCover();
+      }
+      const idle = () => {
+        for (const i of order) {
+          void cases[i].loadCover();
+          cases[i].prepareSpine();
+        }
+      };
+      if ("requestIdleCallback" in window)
+        window.requestIdleCallback(idle, { timeout: 2000 });
+      else setTimeout(idle, 500);
     });
 
     const resize = (stageW: number, stageH: number) => {
@@ -107,7 +134,7 @@ export function acquireCdScene(
         }
         onContextLostCallback?.();
       },
-      false
+      false,
     );
 
     cached = {
@@ -140,7 +167,7 @@ export function attachAndRenderCachedScene(
   host: HTMLElement,
   focusId: string | null,
   stageW: number,
-  stageH: number
+  stageH: number,
 ): boolean {
   if (!cached) return false;
 
