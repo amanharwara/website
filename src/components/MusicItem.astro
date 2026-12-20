@@ -1,12 +1,16 @@
 ---
+import { Image } from "astro:assets";
+import { musicCover } from "../lib/music-covers";
 import type { CollectionEntry } from "astro:content";
 
 interface Props {
   item: CollectionEntry<"music">;
   loadImageEager?: boolean;
+  priority?: boolean;
+  sizes?: string;
 }
 
-const { item, loadImageEager } = Astro.props;
+const { item, loadImageEager, priority, sizes = "(min-width: 1260px) 281px, (min-width: 1024px) calc((100vw - 416px) / 3), (min-width: 640px) calc((100vw - 192px) / 2), calc(100vw - 80px)" } = Astro.props;
 ---
 
 <div>
@@ -15,12 +19,16 @@ const { item, loadImageEager } = Astro.props;
     class="block w-full hover:bg-slate-950/50 hover:shadow-card focus:outline-hidden focus:bg-slate-950/50 focus:shadow-card transition-[background-color,box-shadow] duration-[50ms]"
   >
     <div class="bg-zinc-700 aspect-square">
-      <img
-        src={`/assets/music/${item.id}.webp`}
+      <Image
+        src={musicCover(item.id)}
+        width={768} height={768} widths={[320, 512, 768]}
+        sizes={sizes}
+        format="webp" quality={80}
+        fetchpriority={priority ? "high" : undefined}
         alt={`Cover art for ${item.data.title}`}
         class="w-full h-full"
         decoding={loadImageEager ? undefined : "async"}
-        loading={loadImageEager ? undefined : "lazy"}
+        loading={loadImageEager ? "eager" : "lazy"}
       />
     </div>
     <div class="text-2xl font-medium mt-4">{item.data.title}</div>

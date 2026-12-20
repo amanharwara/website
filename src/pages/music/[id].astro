@@ -1,4 +1,6 @@
 ---
+import { Image, getImage } from "astro:assets";
+import { musicCover } from "../../lib/music-covers";
 import Layout from "../../layouts/Layout.astro";
 import Grid from "../../layouts/Grid.astro";
 import Header from "../../components/Header.astro";
@@ -33,6 +35,8 @@ interface Props {
 }
 
 const { item, suggestions } = Astro.props;
+const cover = musicCover(item.id);
+const transitionCover = await getImage({ src: cover, width: 768, height: 768, format: "webp", quality: 80 });
 ---
 
 <Layout title={`${item.data.title} | Aman Harwara`} viewTransitions>
@@ -44,8 +48,13 @@ const { item, suggestions } = Astro.props;
     </Header>
     <div class="order-3 col-span-2">
       <div class="bg-zinc-700 aspect-square mb-12">
-        <img
-          src={`/assets/music/${item.id}.webp`}
+        <Image
+          src={cover}
+          width={768} height={768} widths={[320, 512, 768]}
+          sizes="(min-width: 1260px) 303px, (min-width: 1024px) calc((100vw - 352px) / 3), (min-width: 640px) calc((100vw - 192px) / 2), calc(100vw - 80px)"
+          format="webp" quality={80}
+          loading="eager" fetchpriority="high"
+          data-music-cover-url={transitionCover.src}
           alt={`Cover art for ${item.data.title}`}
           class="w-full h-full drop-shadow-lg"
           decoding="async"
@@ -152,7 +161,7 @@ const { item, suggestions } = Astro.props;
       <div
         class="grid grid-cols-1 sm:grid-cols-2 gap-10 lg:grid-cols-[repeat(auto-fit,_minmax(10vw,1fr))] lg:gap-14"
       >
-        {suggestions.map((suggestion) => <MusicItem item={suggestion} />)}
+        {suggestions.map((suggestion) => <MusicItem item={suggestion} sizes="(min-width: 1260px) 263px, (min-width: 1024px) calc(27.7778vw - 87.1111px), (min-width: 640px) calc((100vw - 168px) / 2), calc(100vw - 80px)" />)}
       </div>
     </div>
   </Grid>

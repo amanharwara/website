@@ -1,4 +1,6 @@
 ---
+import { getImage } from "astro:assets";
+import { musicCover } from "../../lib/music-covers";
 import Layout from "../../layouts/Layout.astro";
 import Header from "../../components/Header.astro";
 import CdFlow from "../../components/CdFlow";
@@ -10,17 +12,19 @@ const musicEntries = (await getCollection("music")).sort(
   (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
 );
 
-const music = musicEntries.map((entry) => ({
+const music = await Promise.all(musicEntries.map(async (entry) => ({
   id: entry.id,
   title: entry.data.title,
   date: entry.data.date,
   genre: entry.data.genre,
-  description: entry.data.description,
+  coverUrl: (await getImage({ src: musicCover(entry.id), width: 768, height: 768, format: "webp", quality: 80 })).src,
   tracklist: entry.data.tracklist,
-}));
+})));
+const initialCoverUrl = music[Math.min(2, music.length - 1)]?.coverUrl;
 
 const musicVtData = music.map((item) => ({
   id: item.id,
+  coverUrl: item.coverUrl,
   title: item.title,
   genre: item.genre,
   dateLabel: new Date(item.date).toLocaleDateString("en-US", {
@@ -30,6 +34,7 @@ const musicVtData = music.map((item) => ({
 ---
 
 <Layout title="Music | Aman Harwara" viewTransitions wide>
+  <link slot="head" rel="preload" as="image" href={initialCoverUrl} fetchpriority="high" />
   <div class="flex flex-col gap-4 sm:gap-6">
     <Header />
     <div class="relative" data-cd-flow-shell="">
@@ -91,6 +96,21 @@ const musicVtData = music.map((item) => ({
 </Layout>
 
 <style is:global>
+  [data-cd-returning] .cd-poster { display: none; }
+  .cd-stage { container-type: inline-size; --stage-h: 420px; }
+  /* Same projection as computeClosedCoverRect: stage height / (2 * (cameraZ - 0.76) * tan(17deg)). */
+  .cd-poster {
+    --ppu: calc(var(--stage-h) / 2.13400016);
+    width: calc(var(--ppu) * 1.2); height: calc(var(--ppu) * 1.2);
+    left: calc(50% - var(--ppu) * 0.52); top: calc(50% - var(--ppu) * 0.54);
+    transition: opacity 180ms ease-out;
+  }
+  @media (min-width: 640px) { .cd-stage { --stage-h: 500px; } }
+  @media (min-width: 1024px) { .cd-stage { --stage-h: min(64vh, 600px); } }
+  @container (min-width: 640px) { .cd-poster { --ppu: calc(var(--stage-h) / 1.95056175); } }
+  @container (min-width: 1150px) { .cd-poster { --ppu: calc(var(--stage-h) / 1.76712334); } }
+  @media (prefers-reduced-motion: reduce) { .cd-poster { transition: none; } }
+
   @keyframes cd-tracklist-in {
     from {
       opacity: 0;
