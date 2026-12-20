@@ -17,7 +17,7 @@ const music = await Promise.all(musicEntries.map(async (entry) => ({
   title: entry.data.title,
   date: entry.data.date,
   genre: entry.data.genre,
-  accent: musicAccent(entry.id),
+  accent: await musicAccent(entry),
   coverUrl: (await getImage({ src: musicCover(entry.id), width: 768, height: 768, format: "webp", quality: 80 })).src,
   tracklist: entry.data.tracklist,
 })));

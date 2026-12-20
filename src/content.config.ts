@@ -12,6 +12,7 @@ const musicCollection = defineCollection({
     title: z.string(),
     date: z.string(),
     genre: z.array(z.string()),
+    accent: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
     description: z.string(),
     tracklist: z.array(
       z.object({

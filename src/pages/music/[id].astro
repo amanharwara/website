@@ -54,7 +54,7 @@ const runtime = `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")
 ---
 
 <Layout title={`${title} | Aman Harwara`} viewTransitions fullBleed>
-  <main class="release" style={{ "--accent": musicAccent(item.id) }}>
+  <main class="release" style={{ "--accent": await musicAccent(item) }}>
     <div class="hero">
       <div class="artwork" data-release={item.id} transition:name={`music-cover-${item.id}`}>
         <Image
