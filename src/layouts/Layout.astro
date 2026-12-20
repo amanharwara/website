@@ -1,10 +1,13 @@
 ---
 export interface Props {
   title: string;
+  viewTransitions?: boolean;
+  wide?: boolean;
 }
 
-const { title } = Astro.props;
+const { title, viewTransitions = false, wide = false } = Astro.props;
 
+import { ClientRouter } from "astro:transitions";
 import "../styles/tailwind.css";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
@@ -24,10 +27,26 @@ import Gradient from "../components/Gradient/GradientComponent";
       content="I'm a software developer from India, usually working with web technologies. I also dabble in making ambient & electronic music."
     />
     <title>{title}</title>
+    {viewTransitions && <ClientRouter />}
   </head>
-  <body class="text-white mx-auto px-10 py-12 sm:px-16 md:py-32 md:px-20">
+  <body
+    class:list={[
+      "text-white mx-auto",
+      wide
+        ? "max-w-[1680px] px-5 py-6 sm:px-8 sm:py-8 md:px-10 md:py-9"
+        : "max-w-[1260px] px-10 pt-6 pb-12 sm:px-16 sm:pt-8 sm:pb-16 md:px-20 md:pt-9 md:pb-24",
+    ]}
+  >
     <slot />
-    <Gradient client:idle />
+    <Gradient client:idle transition:persist="bg-gradient" />
+    {
+      viewTransitions && (
+        <script>
+          import { initMusicViewTransitions } from "../components/music-view-transition";
+          initMusicViewTransitions();
+        </script>
+      )
+    }
   </body>
 </html>
 
@@ -50,7 +69,6 @@ import Gradient from "../components/Gradient/GradientComponent";
 
   body {
     margin: 0 auto;
-    max-width: 1260px;
 
     &::before {
       content: "";
@@ -63,6 +81,19 @@ import Gradient from "../components/Gradient/GradientComponent";
       background-image: url("../assets/noise.webp");
       mix-blend-mode: overlay;
       opacity: 0.4;
+    }
+  }
+
+  :global(::view-transition-group(*)) {
+    animation-duration: 340ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(::view-transition-group(*)),
+    :global(::view-transition-old(*)),
+    :global(::view-transition-new(*)) {
+      animation-duration: 1ms !important;
     }
   }
 </style>

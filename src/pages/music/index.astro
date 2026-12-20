@@ -1,25 +1,110 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import Grid from "../../layouts/Grid.astro";
 import Header from "../../components/Header.astro";
+import CdFlow from "../../components/CdFlow";
 import MusicItem from "../../components/MusicItem.astro";
 
 import { getCollection } from "astro:content";
 
-const music = (await getCollection("music")).sort((a, b) => {
-	const aDate = new Date(a.data.date).getTime();
-	const bDate = new Date(b.data.date).getTime();
-	return bDate - aDate;
-});
+const musicEntries = (await getCollection("music")).sort(
+  (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
+);
+
+const music = musicEntries.map((entry) => ({
+  id: entry.id,
+  title: entry.data.title,
+  date: entry.data.date,
+  genre: entry.data.genre,
+  description: entry.data.description,
+  tracklist: entry.data.tracklist,
+}));
+
+const musicVtData = music.map((item) => ({
+  id: item.id,
+  title: item.title,
+  genre: item.genre,
+  dateLabel: new Date(item.date).toLocaleDateString("en-US", {
+    dateStyle: "long",
+  }),
+}));
 ---
 
-<Layout title="Music | Aman Harwara">
-	<Grid>
-		<Header />
-		<div
-			class="mt-4 sm:mt-0 order-3 col-span-2 sm:col-span-4 lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,_minmax(calc(100vw_/_6),1fr))] gap-12 sm:gap-16"
-		>
-			{music.map((project) => <MusicItem item={project} />)}
-		</div>
-	</Grid>
+<Layout title="Music | Aman Harwara" viewTransitions wide>
+  <div class="flex flex-col gap-4 sm:gap-6">
+    <Header />
+    <div class="relative" data-cd-flow-shell="">
+      <CdFlow client:load items={music} />
+
+      <!-- Return view-transition proxy (kept outside astro-island to avoid Solid hydration mismatch) -->
+      <div
+        id="music-vt-proxy"
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 z-30 hidden"
+      >
+        <div class="relative h-[420px] w-full sm:h-[500px] lg:h-[min(64vh,600px)]">
+          <img
+            data-vt-slot="cover"
+            alt=""
+            decoding="sync"
+            class="absolute block object-cover"
+          />
+        </div>
+        <div data-vt-caption-wrap="" class="mt-4 text-center">
+          <div
+            data-vt-slot="title"
+            class="mx-auto w-fit text-2xl font-semibold text-white sm:text-3xl"
+          >
+          </div>
+          <div
+            data-vt-slot="genre"
+            class="mx-auto mt-1 w-fit text-base font-medium text-zinc-300"
+          >
+          </div>
+          <div
+            data-vt-slot="date"
+            class="mx-auto mt-0.5 w-fit text-sm text-zinc-400"
+          >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <noscript>
+      <style>
+        [data-cd-flow-shell] {
+          display: none !important;
+        }
+      </style>
+      <div
+        class="mx-auto mt-6 grid w-full max-w-[1100px] grid-cols-1 gap-10 pb-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-14"
+      >
+        {musicEntries.map((entry) => <MusicItem item={entry} />)}
+      </div>
+    </noscript>
+  </div>
+
+  <script
+    id="music-vt-data"
+    type="application/json"
+    set:html={JSON.stringify(musicVtData)}
+  />
 </Layout>
+
+<style is:global>
+  @keyframes cd-tracklist-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-cd-tracklist] {
+      animation: none !important;
+    }
+  }
+</style>

@@ -1,27 +1,29 @@
-<div class="order-1 col-span-2 lg:col-span-6">
-  <h1 class="text-4xl font-semibold">
+<header
+  class="col-span-2 sm:col-span-4 lg:col-span-6 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2"
+>
+  <h1
+    transition:name="site-title"
+    class="w-fit text-2xl sm:text-3xl font-semibold"
+  >
     <a href="/">Aman Harwara</a>
   </h1>
-  <div class="flex flex-wrap gap-3 mt-4 items-center">
+  <nav
+    transition:name="site-nav"
+    class="flex w-fit flex-wrap gap-3 items-center"
+  >
     <a
-      class:list={[
-        "text-xl font-medium text-zinc-300 hover:text-zinc-100 hover:underline",
-      ]}
+      class="text-lg font-medium text-zinc-300 hover:text-zinc-100 hover:underline"
       href="/">Home</a
     >
     <div class="bg-blue-500 w-1 h-1 rounded-full"></div>
     <a
-      class:list={[
-        "text-xl font-medium text-zinc-300 hover:text-zinc-100 hover:underline",
-      ]}
+      class="text-lg font-medium text-zinc-300 hover:text-zinc-100 hover:underline"
       href="/software">Software</a
     >
     <div class="bg-blue-500 w-1 h-1 rounded-full"></div>
     <a
-      class:list={[
-        "text-xl font-medium text-zinc-300 hover:text-zinc-100 hover:underline",
-      ]}
+      class="text-lg font-medium text-zinc-300 hover:text-zinc-100 hover:underline"
       href="/music">Music</a
     >
-  </div>
-</div>
+  </nav>
+</header>
