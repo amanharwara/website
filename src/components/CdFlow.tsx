@@ -37,9 +37,7 @@ export default function CdFlow(props: CdFlowProps) {
 
   const [activeIndex, setActiveIndex] = createSignal(initialIndex);
   const [open, setOpen] = createSignal(false);
-  // 0 faces forward, ±1 is edge-on. Change albums at the hidden edge.
-  const [turn, setTurn] = createSignal(0);
-  const textOpacity = createMemo(() => Math.cos(turn() * Math.PI / 2) ** 2);
+  const [textOpacity, setTextOpacity] = createSignal(1);
   const [hoveredIndex, setHoveredIndex] = createSignal<number | null>(null);
   const [webglFailed, setWebglFailed] = createSignal(false);
 
@@ -174,7 +172,16 @@ export default function CdFlow(props: CdFlowProps) {
       let compact = window.innerWidth < 1024;
       let rafId = 0;
       let lastTime = performance.now();
+      // Keep each pair of textures fixed during a spin, even under key repeat.
       let pendingSteps = 0;
+      let spin: {
+        from: number;
+        to: number;
+        steps: number;
+        startAngle: number;
+        progress: number;
+        mix: number;
+      } | undefined;
 
       const requestRender = () => {
         if (disposed || rafId !== 0) return;
@@ -226,35 +233,59 @@ export default function CdFlow(props: CdFlowProps) {
         return null;
       }
 
-      function swapDisc() {
-        const next = wrapIndex(activeIndex() + pendingSteps, count());
-        pendingSteps = 0;
-        currentPos = targetPos = next;
-        setActiveIndex(next);
+      function selectDisc(index: number) {
+        if (index === activeIndex()) return;
+        currentPos = targetPos = index;
+        setActiveIndex(index);
         tracklistRef?.scrollTo(0, 0);
       }
 
-      function advanceTurn(dt: number) {
+      function advanceSpin(dt: number) {
+        const from = spin?.from ?? activeIndex();
+        const requested = wrapIndex(from + pendingSteps, cases.length);
         if (!open() || reducedMotion.matches) {
-          if (pendingSteps) swapDisc();
-          setTurn(0);
+          selectDisc(requested);
+          pendingSteps = 0;
+          spin = undefined;
+          setTextOpacity(1);
           return;
         }
         if (currentOpen < 1) return;
 
-        // Coalesce repeated keys into one swap, or unwind if the user reverses.
-        const step = dt / 0.19;
-        let phase = turn();
-        if (!pendingSteps) {
-          phase = Math.sign(phase) * Math.max(0, Math.abs(phase) - step);
-        } else {
-          phase += Math.sign(pendingSteps) * step;
-          if (Math.abs(phase) >= 1) {
-            swapDisc();
-            phase -= 2 * Math.sign(phase);
+        if (!spin) {
+          if (requested === from) {
+            pendingSteps = 0;
+            return;
           }
+          if (!cases[requested].isCoverLoaded()) {
+            void cases[requested].loadCover();
+            return;
+          }
+          const angle = cases[from].discSpin.rotation.z;
+          spin = {
+            from, to: requested, steps: pendingSteps,
+            startAngle: Math.atan2(Math.sin(angle), Math.cos(angle)),
+            progress: 0, mix: 0,
+          };
         }
-        setTurn(phase);
+
+        // Reverse the current blend when the user navigates back to its start.
+        const forward = Math.sign(pendingSteps) === Math.sign(spin.steps);
+        const step = dt / 0.44;
+        const p = Math.max(0, Math.min(1, spin.progress + (forward ? step : -step)));
+        spin.progress = p;
+        spin.mix = (1 - Math.cos(Math.PI * p)) / 2;
+        selectDisc(p < 0.5 ? spin.from : spin.to);
+        setTextOpacity(Math.cos(Math.PI * p) ** 2);
+
+        // Right spins clockwise. Land upright regardless of the initial idle angle.
+        const endAngle = -Math.sign(spin.steps) * Math.PI * 2;
+        cases[activeIndex()].discSpin.rotation.z =
+          spin.startAngle + (endAngle - spin.startAngle) * spin.mix;
+        if (p === 0 || p === 1) {
+          if (p === 1) pendingSteps -= spin.steps;
+          spin = undefined;
+        }
       }
 
       const onKeyDown = (e: KeyboardEvent) => {
@@ -289,7 +320,7 @@ export default function CdFlow(props: CdFlowProps) {
 
         if (tracklistRef?.contains(target)) stageRef?.focus({ preventScroll: true });
         pendingSteps += direction;
-        if (reducedMotion.matches) swapDisc();
+        if (reducedMotion.matches) advanceSpin(0);
         requestRender();
       };
 
@@ -512,7 +543,7 @@ export default function CdFlow(props: CdFlowProps) {
         lastTime = now;
 
         const reduced = reducedMotion.matches;
-        if (pendingSteps || turn()) advanceTurn(dt);
+        if (pendingSteps || spin) advanceSpin(dt);
         const posDamp = reduced
           ? 1
           : 1 - Math.exp(-(isDragging ? 24 : 11) * dt);
@@ -607,24 +638,22 @@ export default function CdFlow(props: CdFlowProps) {
             cd.ensureDisc();
             cd.discGroup.position.set(pose.discOffsetX, 0, pose.discOffsetZ);
             cd.discGroup.scale.setScalar(pose.discScale);
-            let tiltX = currentRx * discTilt;
-            let tiltY = currentRy * discTilt;
-            if (isFocused && turn()) {
-              // On desktop the disc sits left of the camera, so its edge-on
-              // angle differs from a quarter turn around the world Y axis.
-              const viewAngle = Math.atan2(
-                -pose.discOffsetX,
-                camera.position.z - pose.z - pose.discOffsetZ,
-              );
-              const edge = viewAngle - Math.sign(turn()) * Math.PI / 2;
-              const ease = 1 - Math.cos(turn() * Math.PI / 2);
-              tiltX *= 1 - ease;
-              tiltY += (edge - tiltY) * ease;
+            cd.discGroup.rotation.set(
+              currentRx * discTilt,
+              currentRy * discTilt,
+              0,
+            );
+            // The active mesh changes at halfway. Swap the texture weights with it.
+            if (spin && isFocused) {
+              const outgoing = i === spin.from;
+              const other = cases[outgoing ? spin.to : spin.from];
+              cd.setDiscBlend(other.coverTexture, outgoing ? spin.mix : 1 - spin.mix);
+            } else {
+              cd.setDiscBlend(undefined, 0);
             }
-            cd.discGroup.rotation.set(tiltX, tiltY, 0);
             cd.setDiscShadowOpacity(Math.max(0, (currentOpen - 0.5) / 0.5));
             if (isFocused && currentOpen > 0.45 && !reduced) {
-              cd.discSpin.rotation.z -= dt * 0.45;
+              if (!spin) cd.discSpin.rotation.z -= dt * 0.45;
               discSpinning = true;
             }
           } else {
