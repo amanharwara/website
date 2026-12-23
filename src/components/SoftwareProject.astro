@@ -1,0 +1,30 @@
+---
+import ArrowRight from "../icons/ArrowRight.astro";
+
+interface Props {
+  name: string;
+  type: string;
+  href: string;
+  description: string;
+}
+
+const { name, type, href, description } = Astro.props;
+const external = href.startsWith("https://");
+---
+
+<a
+  href={href}
+  target={external ? "_blank" : undefined}
+  rel={external ? "noopener noreferrer" : undefined}
+  class="group block min-w-0 hover:bg-slate-950/50 hover:shadow-card focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-blue-400"
+>
+  <div aria-hidden="true" class="aspect-[5/4] overflow-hidden">
+    <slot />
+  </div>
+  <h3 class="mt-5 flex items-center justify-between text-2xl font-semibold">
+    {name}
+    <ArrowRight className={`w-7 text-zinc-400 group-hover:text-white ${external ? "-rotate-45" : ""}`} />
+  </h3>
+  <p class="mt-1 font-medium text-blue-300">{type}</p>
+  <p class="mt-3 leading-relaxed text-zinc-300">{description}</p>
+</a>
