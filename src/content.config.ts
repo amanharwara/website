@@ -31,6 +31,25 @@ const musicCollection = defineCollection({
   }),
 });
 
+const blogCollection = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/blog" }),
+  schema: ({ image }) => z.object({
+    title: z.string(),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/),
+    author: z.string(),
+    description: z.string(),
+    artwork: z.array(image()).refine(
+      (images) => images.length === 1 || images.length === 4,
+      "Use one image or four for a collage"
+    ),
+    artist: z.string().optional(),
+    genre: z.string().optional(),
+    year: z.number().optional(),
+    label: z.string().optional(),
+  }),
+});
+
 export const collections = {
+  blog: blogCollection,
   music: musicCollection,
 };
