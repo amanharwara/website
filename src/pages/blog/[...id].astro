@@ -30,7 +30,9 @@ const { Content } = await render(post);
           <Image
             class="w-32 shrink-0 sm:w-44"
             src={artwork[0]}
-            width={352}
+            width={176}
+            widths={[128, 176, 256, 352]}
+            sizes="(min-width: 640px) 176px, 128px"
             loading="eager"
             alt={year ? `Cover of ${post.data.title}` : artist}
           />
@@ -91,7 +93,6 @@ const { Content } = await render(post);
   .prose :global(ul) { padding-left: 1.25em; list-style: disc; }
   .prose :global(li + li) { margin-top: 0.5em; }
   .prose :global(li::marker) { color: var(--color-blue-400); }
-  .prose :global(p img) { margin-inline: auto; }
   .prose :global(p a) { color: var(--color-blue-300); text-decoration: underline; }
 
   .prose :global(.album) {

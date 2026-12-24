@@ -7,7 +7,7 @@ label: Columbia Records
 date: "2020-03-19 15:09:36"
 author: Aman Harwara
 artwork:
-  - ../../../../public/posts/bob-dylan-highway-61-revisited.webp
+  - ../../../assets/blog/bob-dylan-highway-61-revisited.webp
 description: A review of the Bob Dylan album Highway 61 Revisited, Dylan's first fully electric album.
 ---
 

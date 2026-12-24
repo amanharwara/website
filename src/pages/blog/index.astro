@@ -16,39 +16,47 @@ const posts = await getBlogPosts();
   <main class="mt-10 sm:mt-16">
     <h2 class="mb-6 text-2xl font-medium text-blue-400">Blog</h2>
     <ol class="grid gap-x-12 lg:grid-cols-2">
-      {posts.map(({ post, href, title, category, day, dateLabel }, index) => (
-        <li class="border-t border-white/15">
-          <a
-            href={href}
-            class="group flex h-full items-center gap-4 py-5 sm:gap-6 sm:py-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400"
-          >
-            <div class:list={[
-              "grid size-16 shrink-0 min-[400px]:size-20 sm:size-24",
-              post.data.artwork.length === 4 && "grid-cols-2 grid-rows-2",
-            ]}>
-              {post.data.artwork.map((image) => (
-                <Image
-                  src={image}
-                  width={post.data.artwork.length === 4 ? 96 : 192}
-                  height={post.data.artwork.length === 4 ? 96 : 192}
-                  alt=""
-                  class="size-full min-h-0 object-cover"
-                  loading={index < 4 ? "eager" : "lazy"}
-                />
-              ))}
-            </div>
-            <div>
-              <div class="mb-1 flex flex-wrap items-center gap-x-2 text-sm text-zinc-400">
-                <span class="hidden sm:inline">{category} ·</span>
-                <time datetime={day}>{dateLabel}</time>
+      {posts.map(({ post, href, title, category, day, dateLabel }, index) => {
+        const collage = post.data.artwork.length === 4;
+        const size = collage ? 48 : 96;
+        return (
+          <li class="border-t border-white/15">
+            <a
+              href={href}
+              class="group flex h-full items-center gap-4 py-5 sm:gap-6 sm:py-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400"
+            >
+              <div class:list={[
+                "grid size-16 shrink-0 min-[400px]:size-20 sm:size-24",
+                collage && "grid-cols-2 grid-rows-2",
+              ]}>
+                {post.data.artwork.map((image) => (
+                  <Image
+                    src={image}
+                    width={size}
+                    height={size}
+                    widths={collage ? [32, 48, 64, 80, 96] : [64, 96, 128, 160, 192]}
+                    sizes={collage
+                      ? "(min-width: 640px) 48px, (min-width: 400px) 40px, 32px"
+                      : "(min-width: 640px) 96px, (min-width: 400px) 80px, 64px"}
+                    alt=""
+                    class="size-full min-h-0 object-cover"
+                    loading={index < 4 ? "eager" : "lazy"}
+                  />
+                ))}
               </div>
-              <h3 class="text-base min-[360px]:text-lg font-medium leading-snug text-balance transition-colors group-hover:text-blue-300 group-focus-visible:text-blue-300 sm:text-2xl">
-                {title}
-              </h3>
-            </div>
-          </a>
-        </li>
-      ))}
+              <div>
+                <div class="mb-1 flex flex-wrap items-center gap-x-2 text-sm text-zinc-400">
+                  <span class="hidden sm:inline">{category} ·</span>
+                  <time datetime={day}>{dateLabel}</time>
+                </div>
+                <h3 class="text-base min-[360px]:text-lg font-medium leading-snug text-balance transition-colors group-hover:text-blue-300 group-focus-visible:text-blue-300 sm:text-2xl">
+                  {title}
+                </h3>
+              </div>
+            </a>
+          </li>
+        );
+      })}
     </ol>
   </main>
 </Layout>

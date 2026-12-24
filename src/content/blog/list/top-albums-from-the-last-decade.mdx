@@ -3,13 +3,22 @@ title: Top Albums From The Last Decade
 date: "2020-02-06 23:57:42"
 author: Aman Harwara
 artwork:
-  - ../../../../public/posts/top-albums-last-decade.webp
+  - ../../../assets/blog/top-albums-last-decade.webp
 description: My favorite albums from the last decade, i.e., the 2010s
 ---
 
+import { Image } from "astro:assets";
+import collage from "../../../assets/blog/top-albums-last-decade.webp";
+
 These are my most favorite albums from the last decade, i.e., the 2010s.
 
-![Top Albums From The Last Decade](/posts/top-albums-last-decade.webp)
+<Image
+  class="mx-auto"
+  src={collage}
+  widths={[256, 320, 400, 500]}
+  sizes="(min-width: 580px) 500px, calc(100vw - 5rem)"
+  alt="Top Albums From The Last Decade"
+/>
 
 Keep in mind these are not in a definite order:
 
