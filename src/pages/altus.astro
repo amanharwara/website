@@ -11,6 +11,8 @@ import newChatImg from "../assets/altus/features/new-chat.webp";
 
 const repository = "https://github.com/amanharwara/altus";
 const releases = `${repository}/releases/latest`;
+const linuxInstallScript = "curl -fsSL https://raw.githubusercontent.com/amanharwara/altus/master/scripts/install.sh | sh";
+const linuxInstallScriptSource = `${repository}/blob/master/scripts/install.sh`;
 const pageWidth = "mx-auto w-[min(1160px,calc(100%_-_96px))] max-[1050px]:w-[calc(100%_-_64px)] max-[480px]:w-[calc(100%_-_40px)]";
 const heading = "text-[clamp(2.1rem,3.5vw,3.25rem)] font-medium leading-[1.15] tracking-[-.055em]";
 const eyebrow = "mb-6 text-[.8125rem] font-medium tracking-[.13em] leading-[1.65] uppercase max-[480px]:mb-[18px] max-[480px]:text-xs max-[480px]:leading-[1.65] max-[480px]:tracking-[.09em]";
@@ -33,7 +35,7 @@ const wipeThemes = [
 const platforms = [
   { name: "Windows", symbol: "windows", requirement: "Windows 10 or newer", format: ".exe installer", downloadLabel: "Get .exe on GitHub", note: "Download the .exe file and follow the setup wizard." },
   { name: "macOS", symbol: "apple", requirement: "macOS 13 or newer", format: ".dmg · Intel & Apple silicon", downloadLabel: "Get .dmg on GitHub", note: "Choose the regular .dmg for Intel, or the -arm64.dmg for Apple silicon." },
-  { name: "Linux", symbol: "linux", requirement: "Linux desktop", format: ".AppImage", downloadLabel: "Get AppImage on GitHub", note: "Download the AppImage, make it executable, and open it." },
+  { name: "Linux", symbol: "linux", requirement: "Linux desktop", format: "Install script · .AppImage", downloadLabel: "Get AppImage on GitHub", note: "Installs the altus command and desktop launcher with checksum verification (no sudo). Re-run to update." },
 ];
 ---
 
@@ -351,20 +353,72 @@ const platforms = [
           <h2 id="download-title" class={heading}>Download <span class="text-[#a6a0d3]">Altus</span></h2>
           <p class="mt-[22px] text-[#b4b0cd]">Open the latest GitHub release and choose the file for your operating system.</p>
         </div>
-        <div class="grid grid-cols-3 gap-5 max-[800px]:mx-auto max-[800px]:max-w-[500px] max-[800px]:grid-cols-1 max-[800px]:gap-3.5">
+        <div
+          data-platforms-grid
+          class="grid grid-cols-3 gap-5 min-[801px]:data-[has-detected=true]:grid-cols-[0.88fr_1.24fr_0.88fr] min-[801px]:data-[has-detected=true]:items-center max-[800px]:mx-auto max-[800px]:max-w-[500px] max-[800px]:grid-cols-1 max-[800px]:gap-3.5"
+        >
           {platforms.map((platform) => (
-            <article class="group/platform relative flex min-w-0 flex-col rounded-[10px] border border-[#ffffff18] bg-[#ffffff02] p-[30px] data-[detected=true]:border-[#3a88d6] data-[detected=true]:bg-[#0365db0c] max-[1050px]:p-6 max-[800px]:grid max-[800px]:grid-cols-[40px_1fr] max-[800px]:gap-x-[18px]" data-platform={platform.symbol}>
+            <article class="group/platform relative flex min-w-0 flex-col rounded-[10px] border border-[#ffffff18] bg-[#ffffff02] p-[30px] transition-opacity duration-200 data-[detected=true]:border-[#3a88d6] data-[detected=true]:bg-[#0365db0c] min-[801px]:data-[detected=true]:p-8 min-[801px]:data-[detected=true]:shadow-[0_24px_60px_#0365db1a] min-[801px]:data-[secondary=true]:p-6 min-[801px]:data-[secondary=true]:opacity-85 min-[801px]:data-[secondary=true]:hover:opacity-100 max-[1050px]:p-6 max-[800px]:grid max-[800px]:grid-cols-[40px_1fr] max-[800px]:gap-x-[18px] max-[800px]:data-[detected=true]:order-first" data-platform={platform.symbol}>
               <p data-detected-label class="absolute top-[30px] right-6 text-[.8125rem] text-[#9ebdff] max-[1050px]:top-6 max-[800px]:static max-[800px]:col-span-full max-[800px]:row-start-3 max-[800px]:mt-2.5" hidden>Detected OS</p>
-              <svg class="mb-[26px] size-8 shrink-0 text-[#a4b9ee] max-[800px]:row-span-2 max-[800px]:mt-1 max-[800px]:mb-0" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+              <svg class="mb-[26px] size-8 shrink-0 text-[#a4b9ee] min-[801px]:group-data-[secondary=true]/platform:mb-4 min-[801px]:group-data-[secondary=true]/platform:size-7 max-[800px]:row-span-2 max-[800px]:mt-1 max-[800px]:mb-0" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
                 {platform.symbol === "windows" && <path d="m2 6 12-1.6v11H2V6Zm14-1.9L30 2v13.4H16V4.1ZM2 17h12v10.6L2 26V17Zm14 0h14v13l-14-2.1V17Z" />}
                 {platform.symbol === "apple" && <path d="M21 1c.4 3-1.8 6.4-4.6 6.3C16 4.5 18.5 1.3 21 1Zm5.7 22c-.9 2-1.4 2.8-2.6 4.5-1.5 2-3.5 4.5-6 3.5-2.2-.9-3.7-.9-6 0-2.5 1-4.4-1.2-5.9-3.3C1.9 21.6 1 13.5 4.5 9.8c2.5-2.6 6-2.4 8.1-1.4 1.3.6 2.3.6 3.8 0 2.8-1.2 6.2-1.2 8.6 1.5-7 3.7-5.8 10.6 1.7 13.1Z" />}
                 {platform.symbol === "linux" && <><path d="M16 2c-5 0-6 5-6 9 0 4-4 7-4 11 0 5 5 7 10 7s10-2 10-7c0-4-4-7-4-11 0-4-1-9-6-9Zm0 13c3 0 5 4 5 7s-2 4-5 4-5-1-5-4 2-7 5-7Z" /><circle cx="13" cy="10" r="1.5" fill="#0f0c29" /><circle cx="19" cy="10" r="1.5" fill="#0f0c29" /><path d="m12 13 4 3 4-3-4-2-4 2ZM4 25l8 3-1 3-10-2 3-4Zm24 0-8 3 1 3 10-2-3-4Z" /></>}
               </svg>
-              <h3 class="text-[1.375rem] font-medium tracking-[-.03em]">{platform.name}</h3>
-              <p class="mt-[5px] min-h-[2.9rem] text-sm leading-[1.65] text-[#a9a3c4] max-[800px]:col-start-2 max-[800px]:min-h-0">{platform.requirement}</p>
-              <a class={button + " mt-[26px] w-full bg-[#302b63] hover:bg-[#0c6de5] px-2.5 py-3 text-sm group-data-[detected=true]/platform:bg-[#0365db] group-data-[detected=true]/platform:hover:bg-[#0c6de5] max-[800px]:col-span-full"} href={releases} aria-label={`${platform.downloadLabel} for ${platform.name}`}>{platform.downloadLabel}</a>
-              <span class="mt-2.5 block text-center text-xs leading-[1.65] text-[#9f98b9] max-[800px]:col-span-full">{platform.format}</span>
-              <p class="mt-6 mb-5 text-sm leading-[1.65] text-[#b2acc9] max-[800px]:col-span-full max-[800px]:mt-4">{platform.note}</p>
+              <h3 class="text-[1.375rem] font-medium tracking-[-.03em] min-[801px]:group-data-[secondary=true]/platform:text-[1.2rem]">{platform.name}</h3>
+              <p class="mt-[5px] min-h-[2.9rem] text-sm leading-[1.65] text-[#a9a3c4] min-[801px]:group-data-[secondary=true]/platform:min-h-[2.4rem] min-[801px]:group-data-[secondary=true]/platform:text-[.8125rem] max-[800px]:col-start-2 max-[800px]:min-h-0">{platform.requirement}</p>
+              {platform.symbol === "linux" ? (
+                <div class="mt-5 flex flex-col min-[801px]:group-data-[secondary=true]/platform:mt-3.5 max-[800px]:col-span-full">
+                  <div class="mb-2 flex items-baseline justify-between gap-2 text-xs">
+                    <span class="font-medium text-[#c7c3e0]">Install script <span class="font-normal text-[#8e88ac]">(recommended)</span></span>
+                    <a class="shrink-0 text-[#9ebdff] underline-offset-4 transition-colors duration-200 hover:text-white hover:underline" href={linuxInstallScriptSource}>View script</a>
+                  </div>
+                  <div class="flex min-w-0 items-center gap-2 rounded-[8px] border border-[#ffffff1a] bg-[#07051c] py-1.5 pr-1.5 pl-3 transition-colors duration-200 group-data-[detected=true]/platform:border-[#3a88d666] group-data-[detected=true]/platform:bg-[#06041acc]">
+                    <span class="select-none font-mono text-xs text-[#6f7ca8]" aria-hidden="true">$</span>
+                    <code class="min-w-0 flex-1 truncate font-mono text-[.8125rem] leading-[1.5] text-[#dce7ff] min-[801px]:group-data-[secondary=true]/platform:text-xs" title={linuxInstallScript}>{linuxInstallScript}</code>
+                    <div class="relative shrink-0">
+                      <button
+                        type="button"
+                        data-copy-command={linuxInstallScript}
+                        data-copy-label="Copy install script"
+                        aria-label="Copy install script"
+                        aria-describedby="linux-copy-tooltip"
+                        class="peer inline-flex size-8 cursor-pointer items-center justify-center rounded-[6px] border border-[#ffffff14] bg-[#ffffff0a] text-[#c5d4ff] transition-colors duration-150 hover:border-[#ffffff2a] hover:bg-[#ffffff18] hover:text-white group-data-[detected=true]/platform:border-[#3a88d655] group-data-[detected=true]/platform:bg-[#0365db30] group-data-[detected=true]/platform:text-[#b7d4ff] group-data-[detected=true]/platform:hover:bg-[#0365db] group-data-[detected=true]/platform:hover:text-white"
+                      >
+                        <svg data-copy-icon="copy" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+                        <svg data-copy-icon="check" class="hidden size-4 text-[#7ee8b7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                      </button>
+                      <span
+                        id="linux-copy-tooltip"
+                        role="tooltip"
+                        data-copy-tooltip
+                        class="pointer-events-none absolute right-0 bottom-full z-20 mb-2 whitespace-nowrap rounded-[6px] border border-[#ffffff22] bg-[#1a163a] px-2.5 py-1 text-xs font-medium text-[#f2f0ff] opacity-0 shadow-[0_8px_24px_#000a] transition-opacity duration-150 peer-hover:opacity-100 peer-focus-visible:opacity-100 peer-data-[copied=true]:opacity-100 peer-data-[tooltip-dismissed=true]:opacity-0"
+                      >
+                        Copy install script
+                      </span>
+                      <span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
+                    </div>
+                  </div>
+                  <div class="my-3 flex items-center gap-3 text-[.6875rem] tracking-[.06em] text-[#7f799e] uppercase" aria-hidden="true">
+                    <span class="h-px flex-1 bg-[#ffffff12]"></span>
+                    <span>or</span>
+                    <span class="h-px flex-1 bg-[#ffffff12]"></span>
+                  </div>
+                  <a
+                    class={button + " w-full border-[#ffffff16] bg-[#ffffff06] px-2.5 py-2.5 text-[.8125rem] text-[#cfcae6] hover:bg-[#ffffff12] hover:text-white min-[801px]:group-data-[secondary=true]/platform:py-2"}
+                    href={releases}
+                    aria-label={`${platform.downloadLabel} for ${platform.name}`}
+                  >
+                    {platform.downloadLabel}
+                  </a>
+                </div>
+              ) : (
+                <>
+                  <a class={button + " mt-[26px] w-full bg-[#302b63] hover:bg-[#0c6de5] px-2.5 py-3 text-sm group-data-[detected=true]/platform:bg-[#0365db] group-data-[detected=true]/platform:hover:bg-[#0c6de5] min-[801px]:group-data-[secondary=true]/platform:mt-4 min-[801px]:group-data-[secondary=true]/platform:py-2.5 min-[801px]:group-data-[secondary=true]/platform:text-[.8125rem] max-[800px]:col-span-full"} href={releases} aria-label={`${platform.downloadLabel} for ${platform.name}`}>{platform.downloadLabel}</a>
+                  <span class="mt-2.5 block text-center text-xs leading-[1.65] text-[#9f98b9] max-[800px]:col-span-full">{platform.format}</span>
+                </>
+              )}
+              <p class="mt-6 mb-5 text-sm leading-[1.65] text-[#b2acc9] min-[801px]:group-data-[secondary=true]/platform:mt-4 min-[801px]:group-data-[secondary=true]/platform:mb-3.5 min-[801px]:group-data-[secondary=true]/platform:text-[.8125rem] max-[800px]:col-span-full max-[800px]:mt-4">{platform.note}</p>
               <details class={disclosure + " mt-auto [&_p]:pb-3.5 [&_p]:text-sm [&_p]:leading-[1.65] [&_p]:text-[#b4adcb] max-[800px]:col-span-full"}>
                 <summary class={summary + " min-h-11 py-2.5 text-sm"}>Installation steps</summary>
                 {platform.symbol === "windows" && <p>Run the installer and follow the setup wizard. Altus is unsigned. If Windows shows a SmartScreen prompt, use “More info” and then “Run anyway” to continue.</p>}
@@ -373,7 +427,8 @@ const platforms = [
                   <pre class={installCommand}><code>sudo xattr -d com.apple.quarantine /Applications/Altus.app</code></pre>
                 </>}
                 {platform.symbol === "linux" && <>
-                  <p>In the download folder, make the file executable:</p>
+                  <p>Run the install script above in a terminal to install or update in place. See the <a class="text-[#b7caff] underline underline-offset-4 hover:text-white" href={`${repository}#linux`}>README</a> for specific versions, building from source, system-wide install, and uninstall options.</p>
+                  <p>If you downloaded the AppImage manually, make it executable:</p>
                   <pre class={installCommand}><code>chmod +x ./Altus-*.AppImage</code></pre>
                   <p>Then double-click the AppImage to open Altus.</p>
                 </>}
@@ -499,12 +554,63 @@ const platforms = [
       const platformName = (navigator as Navigator & { userAgentData?: { platform: string } }).userAgentData?.platform || userAgent;
       const isMobile = /Android|iPhone|iPad|iPod/i.test(userAgent) || (/Mac/i.test(platformName) && navigator.maxTouchPoints > 1);
       const detectedPlatform = isMobile ? null : /Win/i.test(platformName) ? "windows" : /Mac/i.test(platformName) ? "apple" : /Linux/i.test(platformName) ? "linux" : null;
+      const platformsGrid = document.querySelector<HTMLElement>("[data-platforms-grid]");
       const platformCard = detectedPlatform ? document.querySelector<HTMLElement>(`[data-platform="${detectedPlatform}"]`) : null;
-      if (platformCard) {
+      if (platformCard && platformsGrid) {
+        const allCards = Array.from(platformsGrid.querySelectorAll<HTMLElement>("[data-platform]"));
+        const otherCards = allCards.filter((card) => card !== platformCard);
+        platformsGrid.dataset.hasDetected = "true";
         platformCard.dataset.detected = "true";
+        otherCards.forEach((card) => { card.dataset.secondary = "true"; });
+        if (otherCards.length === 2) {
+          platformsGrid.replaceChildren(otherCards[0], platformCard, otherCards[1]);
+        }
         const label = platformCard.querySelector<HTMLElement>("[data-detected-label]");
         if (label) label.hidden = false;
       }
+      document.querySelectorAll<HTMLButtonElement>("[data-copy-command]").forEach((btn) => {
+        const defaultLabel = btn.dataset.copyLabel ?? btn.getAttribute("aria-label") ?? "Copy command";
+        const wrapper = btn.parentElement;
+        const tooltip = wrapper?.querySelector<HTMLElement>("[data-copy-tooltip]");
+        const status = wrapper?.querySelector<HTMLElement>("[data-copy-status]");
+        const copyIcon = btn.querySelector<SVGElement>('[data-copy-icon="copy"]');
+        const checkIcon = btn.querySelector<SVGElement>('[data-copy-icon="check"]');
+        let resetTimer: number | undefined;
+
+        const resetState = () => {
+          delete btn.dataset.copied;
+          if (tooltip) tooltip.textContent = defaultLabel;
+          copyIcon?.classList.remove("hidden");
+          checkIcon?.classList.add("hidden");
+          if (status) status.textContent = "";
+        };
+
+        btn.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") btn.dataset.tooltipDismissed = "true";
+        });
+        btn.addEventListener("blur", () => { delete btn.dataset.tooltipDismissed; });
+        btn.addEventListener("pointerleave", () => { delete btn.dataset.tooltipDismissed; });
+
+        btn.addEventListener("click", async () => {
+          const command = btn.dataset.copyCommand;
+          if (!command) return;
+          delete btn.dataset.tooltipDismissed;
+          try {
+            await navigator.clipboard.writeText(command);
+            btn.dataset.copied = "true";
+            if (tooltip) tooltip.textContent = "Copied!";
+            copyIcon?.classList.add("hidden");
+            checkIcon?.classList.remove("hidden");
+            if (status) status.textContent = "Install script copied to clipboard.";
+          } catch {
+            btn.dataset.copied = "true";
+            if (tooltip) tooltip.textContent = "Copy failed";
+            if (status) status.textContent = "Failed to copy install script.";
+          }
+          window.clearTimeout(resetTimer);
+          resetTimer = window.setTimeout(resetState, 1800);
+        });
+      });
     </script>
 </body>
 </html>
