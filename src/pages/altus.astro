@@ -3,6 +3,8 @@ import { Image } from "astro:assets";
 import "../styles/altus.css";
 import "../styles/inter.css";
 import Github from "../icons/Github.astro";
+import ThemeDemo from "../components/altus/ThemeDemo.astro";
+import DownloadSection from "../components/altus/DownloadSection.astro";
 import chatImg from "../assets/altus/chat.webp";
 import accountsImg from "../assets/altus/features/accounts.webp";
 import scriptsImg from "../assets/altus/features/scripts.webp";
@@ -10,33 +12,15 @@ import shortcutsImg from "../assets/altus/features/shortcuts.webp";
 import newChatImg from "../assets/altus/features/new-chat.webp";
 
 const repository = "https://github.com/amanharwara/altus";
-const releases = `${repository}/releases/latest`;
-const linuxInstallScript = "curl -fsSL https://raw.githubusercontent.com/amanharwara/altus/master/scripts/install.sh | sh";
-const linuxInstallScriptSource = `${repository}/blob/master/scripts/install.sh`;
 const pageWidth = "mx-auto w-[min(1160px,calc(100%_-_96px))] max-[1050px]:w-[calc(100%_-_64px)] max-[480px]:w-[calc(100%_-_40px)]";
 const heading = "text-[clamp(2.1rem,3.5vw,3.25rem)] font-medium leading-[1.15] tracking-[-.055em]";
 const eyebrow = "mb-6 text-[.8125rem] font-medium tracking-[.13em] leading-[1.65] uppercase max-[480px]:mb-[18px] max-[480px]:text-xs max-[480px]:leading-[1.65] max-[480px]:tracking-[.09em]";
 const button = "inline-flex items-center justify-center gap-2.5 rounded-[7px] border border-[#ffffff20] text-white font-medium leading-normal transition-[background-color,transform] duration-200 motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none";
-const disclosure = "group/disclosure border-b border-[#ffffff18] first:border-t";
-const summary = "flex cursor-pointer list-none items-center justify-between gap-5 leading-[1.65] after:text-xl after:leading-[1.65] after:font-normal after:text-[#9f98c5] after:content-['+'] group-open/disclosure:after:content-['−'] [&::-webkit-details-marker]:hidden";
-const installCommand = "mb-3.5 rounded-[5px] border border-[#ffffff12] bg-[#05031866] p-3 text-[.8125rem] leading-[1.65] whitespace-pre-wrap text-[#d5e2ff] [overflow-wrap:anywhere]";
 const bentoCard = "group/card flex flex-col justify-between overflow-hidden rounded-[14px] border border-[#ffffff16] bg-[radial-gradient(ellipse_at_0%_0%,#302b6360,transparent_68%),linear-gradient(#151230,#151230)] p-8 max-[1050px]:p-7 max-[480px]:p-5";
 const bentoCardSm = "group/card flex flex-col justify-between overflow-hidden rounded-[14px] border border-[#ffffff16] bg-[#151230] p-7 max-[1050px]:p-6 max-[480px]:p-5";
 const shotBleedLg = "relative -mx-8 -mb-8 mt-7 overflow-hidden border-t border-[#ffffff14] bg-[radial-gradient(ellipse_85%_65%_at_50%_0%,#443b8c52,transparent_75%),linear-gradient(#0b091e,#0b091e)] after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:z-20 after:h-16 after:bg-gradient-to-t after:from-[#0b091e] after:via-[#0b091e99] after:to-transparent max-[1050px]:-mx-7 max-[1050px]:-mb-7 max-[480px]:-mx-5 max-[480px]:-mb-5";
 const shotGridStage = "relative -mx-8 -mb-8 mt-7 flex items-center justify-center overflow-hidden border-t border-[#ffffff14] bg-[radial-gradient(ellipse_75%_75%_at_50%_20%,#0365db2c,transparent_70%),linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px),linear-gradient(#0b091e,#0b091e)] bg-[length:100%_100%,28px_28px,28px_28px,100%_100%] max-[1050px]:-mx-7 max-[1050px]:-mb-7 max-[480px]:-mx-5 max-[480px]:-mb-5";
 const shotGridStageSm = "relative -mx-7 -mb-7 mt-6 flex items-center justify-center overflow-hidden border-t border-[#ffffff14] bg-[radial-gradient(ellipse_75%_80%_at_50%_50%,#0365db30,transparent_70%),linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px),linear-gradient(#0b091e,#0b091e)] bg-[length:100%_100%,24px_24px,24px_24px,100%_100%] max-[1050px]:-mx-6 max-[1050px]:-mb-6 max-[480px]:-mx-5 max-[480px]:-mb-5";
-const wipeThemes = [
-  { id: "altus", name: "Altus", dot: "bg-[#0365db]" },
-  { id: "dark", name: "Dark", dot: "bg-[#7289da]" },
-  { id: "mint", name: "Mint", dot: "bg-[#40c486]" },
-  { id: "coffee", name: "Coffee", dot: "bg-[#c7a589]" },
-  { id: "custom", name: "Custom", dot: "bg-[conic-gradient(#3a88d6,#9d8df7,#40c486,#c7a589,#3a88d6)]" },
-];
-const platforms = [
-  { name: "Windows", symbol: "windows", requirement: "Windows 10 or newer", format: ".exe installer", downloadLabel: "Get .exe on GitHub", note: "Download the .exe file and follow the setup wizard." },
-  { name: "macOS", symbol: "apple", requirement: "macOS 13 or newer", format: ".dmg · Intel & Apple silicon", downloadLabel: "Get .dmg on GitHub", note: "Choose the regular .dmg for Intel, or the -arm64.dmg for Apple silicon." },
-  { name: "Linux", symbol: "linux", requirement: "Linux desktop", format: "Install script · .AppImage", downloadLabel: "Get AppImage on GitHub", note: "Installs the altus command and desktop launcher with checksum verification (no sudo). Re-run to update." },
-];
 ---
 
 <!doctype html>
@@ -51,6 +35,7 @@ const platforms = [
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="/assets/altus/icon.svg" />
     <title>Altus — Desktop client for WhatsApp</title>
+    <noscript><style>[data-js-only] { display: none !important; }</style></noscript>
   </head>
   <body class="m-0 bg-[radial-gradient(ellipse_70%_24%_at_85%_7%,#302b6370,transparent),linear-gradient(#0f0c29,#0f0c29)] font-[family-name:Inter_Variable,Inter,sans-serif] text-base leading-[1.65] text-[#f6f5ff] antialiased selection:bg-[#627bd8] selection:text-white [&_:is(a,button,summary)]:[-webkit-tap-highlight-color:transparent] [&_:is(a,button,summary):focus-visible]:outline-2 [&_:is(a,button,summary):focus-visible]:outline-offset-[6px] [&_:is(a,button,summary):focus-visible]:outline-[#8ebcff] motion-reduce:[&_*]:transition-none">
     <a class="absolute -top-[100px] left-5 z-10 bg-white px-5 py-3 text-[#0f0c29] focus:top-3" href="#main">Skip to content</a>
@@ -120,126 +105,7 @@ const platforms = [
               <h3 class="mt-5 text-[1.375rem] font-medium leading-snug tracking-[-.03em]">Custom themes &amp; CSS</h3>
               <p class="mt-2.5 text-[.9375rem] leading-[1.7] text-[#b4b0cd]">Choose a built-in preset, customize background, text, and accent colors, or write custom CSS for WhatsApp Web.</p>
             </div>
-            <div class={shotGridStage + " min-h-[320px] flex-col gap-3 px-6 py-4 max-[480px]:min-h-0 max-[480px]:px-4 max-[480px]:py-5"}>
-              <div
-                class="relative z-10 h-[234px] w-full max-w-[396px] cursor-ew-resize touch-none overflow-hidden rounded-[12px] border border-[#ffffff22] shadow-[0_24px_48px_#000a,0_0_36px_#0365db1e] select-none [--wipe-bg:#14112e] [--wipe-surface:#231f47] [--wipe-accent:#0365db] [--wipe-ink:#ffffff] [--wipe-bar:#191538] [--wipe-tag:#9ec5ff] data-[wipe-theme=dark]:[--wipe-bg:#1f232a] data-[wipe-theme=dark]:[--wipe-surface:#2a303b] data-[wipe-theme=dark]:[--wipe-accent:#7289da] data-[wipe-theme=dark]:[--wipe-ink:#10151e] data-[wipe-theme=dark]:[--wipe-bar:#252a34] data-[wipe-theme=dark]:[--wipe-tag:#c5d1ff] data-[wipe-theme=mint]:[--wipe-bg:#10151e] data-[wipe-theme=mint]:[--wipe-surface:#192330] data-[wipe-theme=mint]:[--wipe-accent:#40c486] data-[wipe-theme=mint]:[--wipe-ink:#0d141c] data-[wipe-theme=mint]:[--wipe-bar:#151e2a] data-[wipe-theme=mint]:[--wipe-tag:#8be8bb] data-[wipe-theme=coffee]:[--wipe-bg:#130f12] data-[wipe-theme=coffee]:[--wipe-surface:#251e21] data-[wipe-theme=coffee]:[--wipe-accent:#c7a589] data-[wipe-theme=coffee]:[--wipe-ink:#140f12] data-[wipe-theme=coffee]:[--wipe-bar:#1c1619] data-[wipe-theme=coffee]:[--wipe-tag:#e6ccb6]"
-                data-theme-wipe
-                data-wipe-theme="altus"
-                role="slider"
-                tabindex="0"
-                aria-label="Compare default WhatsApp theme with custom Altus theme"
-                aria-valuemin="12"
-                aria-valuemax="88"
-                aria-valuenow="48"
-              >
-                <div class="absolute inset-0 flex flex-col justify-between bg-[#111b21] p-4" aria-hidden="true">
-                  <div class="flex items-center justify-between text-[.6875rem] leading-none font-medium">
-                    <span class="text-[#8696a0]">WhatsApp Default</span>
-                    <span class="rounded bg-[#202c33] px-1.5 py-0.5 text-[.625rem] tracking-[.05em] text-[#8696a0] uppercase">Before</span>
-                  </div>
-                  <div class="space-y-2 text-xs leading-[1.45]">
-                    <div class="w-[62%] rounded-[0_9px_9px] bg-[#202c33] px-3 py-2 text-[#e9edef]">Ready for the release?</div>
-                    <div class="ml-auto w-[56%] rounded-[9px_0_9px_9px] bg-[#005c4b] px-3 py-2 text-right text-[#e9edef]">Pushing now <span class="ml-1 text-[.6875rem] text-[#8ed1c6]">✓✓</span></div>
-                  </div>
-                  <div class="flex items-center justify-between rounded-[7px] border border-[#ffffff10] bg-[#202c33] px-3 py-1.5 text-[.6875rem] text-[#8696a0]">
-                    <span>Type a message</span>
-                    <span class="size-2 rounded-full bg-[#00a884]"></span>
-                  </div>
-                </div>
-
-                <div class="absolute inset-0 flex flex-col justify-between bg-(--wipe-bg) p-4 transition-colors duration-250 [clip-path:inset(0_0_0_var(--wipe,48%))]" aria-hidden="true">
-                  <div class="flex items-center justify-between text-[.6875rem] leading-none font-medium">
-                    <span class="text-[#dcd8f5]"><span data-wipe-label>Altus</span> Theme</span>
-                    <span class="rounded bg-[#ffffff12] px-1.5 py-0.5 text-[.625rem] tracking-[.05em] text-(--wipe-tag) uppercase">Custom</span>
-                  </div>
-                  <div class="space-y-2 text-xs leading-[1.45]">
-                    <div class="w-[62%] rounded-[0_9px_9px] bg-(--wipe-surface) px-3 py-2 text-[#f0eeff] transition-colors duration-250">Ready for the release?</div>
-                    <div class="ml-auto w-[56%] rounded-[9px_0_9px_9px] bg-(--wipe-accent) px-3 py-2 text-right font-medium text-(--wipe-ink) transition-colors duration-250">Pushing now <span class="ml-1 text-[.6875rem] opacity-80">✓✓</span></div>
-                  </div>
-                  <div class="flex items-center justify-between rounded-[7px] border border-[#ffffff14] bg-(--wipe-bar) px-3 py-1.5 text-[.6875rem] text-[#a5a0c4] transition-colors duration-250">
-                    <span>Type a message</span>
-                    <span class="size-2 rounded-full bg-(--wipe-accent) transition-colors duration-250"></span>
-                  </div>
-                </div>
-
-                <div class="pointer-events-none absolute inset-y-0 left-(--wipe,48%) z-10 w-0.5 -translate-x-1/2 bg-(--wipe-accent) shadow-[0_0_16px_var(--wipe-accent)] transition-colors duration-250" aria-hidden="true">
-                  <span class="absolute top-1/2 left-1/2 grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white/85 bg-(--wipe-accent) text-(--wipe-ink) shadow-[0_4px_14px_#000a] transition-colors duration-250">
-                    <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4.5 2.5 8l3 3.5M10.5 4.5 13.5 8l-3 3.5" /></svg>
-                  </span>
-                </div>
-              </div>
-
-              <div
-                class="relative z-10 hidden h-[234px] w-full max-w-[396px] flex-col overflow-hidden rounded-[12px] border border-[#ffffff22] bg-[#14112e] p-2.5 shadow-[0_24px_48px_#000a,0_0_36px_#0365db1e]"
-                data-custom-panel
-              >
-                <div
-                  class="relative h-[74px] shrink-0 cursor-ew-resize touch-none overflow-hidden rounded-[8px] border border-[#ffffff1a] select-none"
-                  data-mini-wipe
-                  role="slider"
-                  tabindex="0"
-                  aria-label="Preview custom theme against default WhatsApp"
-                  aria-valuemin="12"
-                  aria-valuemax="88"
-                  aria-valuenow="50"
-                >
-                  <div class="absolute inset-0 flex flex-col justify-center gap-1.5 bg-[#111b21] px-3 py-2 text-[.6875rem] leading-[1.3]" aria-hidden="true">
-                    <div class="w-[66%] truncate rounded-[0_8px_8px] bg-[#202c33] px-2.5 py-1 text-[#e9edef]">Ready for the release?</div>
-                    <div class="ml-auto w-[58%] truncate rounded-[8px_0_8px_8px] bg-[#005c4b] px-2.5 py-1 text-right text-[#e9edef]">Pushing now <span class="ml-0.5 text-[.625rem] text-[#8ed1c6]">✓✓</span></div>
-                  </div>
-                  <div class="absolute inset-0 flex flex-col justify-center gap-1.5 bg-[#161233] px-3 py-2 text-[.6875rem] leading-[1.3] [clip-path:inset(0_0_0_var(--mini-wipe,50%))]" aria-hidden="true">
-                    <div class="w-[66%] truncate rounded-[0_8px_8px] bg-[#26204d] px-2.5 py-1 text-[#f2f0ff]">Ready for the release?</div>
-                    <div class="ml-auto w-[58%] truncate rounded-[8px_0_8px_8px] bg-[#7c5cff] px-2.5 py-1 text-right font-medium text-white">Pushing now <span class="ml-0.5 text-[.625rem] opacity-80">✓✓</span></div>
-                  </div>
-                  <div class="pointer-events-none absolute inset-y-0 left-(--mini-wipe,50%) z-10 w-0.5 -translate-x-1/2 bg-[#9d85ff] shadow-[0_0_12px_#7c5cff]" aria-hidden="true">
-                    <span class="absolute top-1/2 left-1/2 grid size-5 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/85 bg-[#7c5cff] text-white shadow-[0_2px_8px_#000a]">
-                      <svg class="size-2.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4.5 2.5 8l3 3.5M10.5 4.5 13.5 8l-3 3.5" /></svg>
-                    </span>
-                  </div>
-                </div>
-
-                <div class="mt-2 grid w-full shrink-0 grid-cols-2 rounded-[7px] border border-[#ffffff14] bg-[#0b091e] p-0.5 text-[.6875rem] font-medium" role="group" aria-label="Custom theme options">
-                  <button type="button" class="cursor-pointer rounded-[5px] py-1 text-center text-[#a9a3c7] transition-colors duration-150 hover:text-white aria-pressed:bg-[#0365db] aria-pressed:text-white" data-custom-mode="colors" aria-pressed="true">Choose Colors</button>
-                  <button type="button" class="cursor-pointer rounded-[5px] py-1 text-center text-[#a9a3c7] transition-colors duration-150 hover:text-white aria-pressed:bg-[#0365db] aria-pressed:text-white" data-custom-mode="css" aria-pressed="false">Use CSS</button>
-                </div>
-
-                <div class="mt-2 flex flex-1 flex-col justify-center divide-y divide-[#ffffff10] overflow-hidden rounded-[8px] border border-[#ffffff14] bg-[#0d0a22]" data-custom-pane="colors" aria-hidden="true">
-                  <div class="flex flex-1 items-center justify-between gap-3 px-3 text-xs">
-                    <span class="text-[#c5c0dc]">Background</span>
-                    <span class="flex items-center gap-2 font-mono text-[.75rem] text-[#e7e5ff]"><span>#161233</span><span class="size-3.5 rounded-[4px] border border-[#ffffff33] bg-[#161233]"></span></span>
-                  </div>
-                  <div class="flex flex-1 items-center justify-between gap-3 px-3 text-xs">
-                    <span class="text-[#c5c0dc]">Foreground</span>
-                    <span class="flex items-center gap-2 font-mono text-[.75rem] text-[#e7e5ff]"><span>#f2f0ff</span><span class="size-3.5 rounded-[4px] border border-[#ffffff33] bg-[#f2f0ff]"></span></span>
-                  </div>
-                  <div class="flex flex-1 items-center justify-between gap-3 px-3 text-xs">
-                    <span class="text-[#c5c0dc]">Accent</span>
-                    <span class="flex items-center gap-2 font-mono text-[.75rem] text-[#e7e5ff]"><span>#7c5cff</span><span class="size-3.5 rounded-[4px] border border-[#ffffff33] bg-[#7c5cff]"></span></span>
-                  </div>
-                </div>
-
-                <pre class="mt-2 hidden flex-1 overflow-hidden rounded-[8px] border border-[#ffffff14] bg-[#0b091e] px-3 py-1.5 font-mono text-[.6875rem] leading-[1.38] text-[#c7d9ff]" data-custom-pane="css" aria-hidden="true"><code><span class="text-[#c6a7ff]">:root</span> &#123;
-  <span class="text-[#9dcdff]">--bg</span>: <span class="text-[#99e7d9]">#161233</span>;
-  <span class="text-[#9dcdff]">--fg</span>: <span class="text-[#99e7d9]">#f2f0ff</span>;
-  <span class="text-[#9dcdff]">--accent</span>: <span class="text-[#99e7d9]">#7c5cff</span>;
-&#125;</code></pre>
-              </div>
-
-              <div class="relative z-10 flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label="Choose custom theme to compare">
-                {wipeThemes.map((theme, i) => (
-                  <button
-                    type="button"
-                    class="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[#ffffff18] bg-[#161333cc] px-3 py-1 text-xs leading-none font-medium text-[#b4b0cd] transition-colors duration-200 hover:border-[#8ebcff66] hover:text-white aria-pressed:border-[#8ebcff88] aria-pressed:bg-[#302b63aa] aria-pressed:text-white"
-                    data-wipe-pick={theme.id}
-                    data-wipe-name={theme.name}
-                    aria-pressed={i === 0 ? "true" : "false"}
-                  >
-                    <span class={"size-2 rounded-full " + theme.dot} aria-hidden="true"></span>
-                    <span>{theme.name}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
+            <ThemeDemo />
           </article>
         </div>
 
@@ -353,89 +219,7 @@ const platforms = [
           <h2 id="download-title" class={heading}>Download <span class="text-[#a6a0d3]">Altus</span></h2>
           <p class="mt-[22px] text-[#b4b0cd]">Open the latest GitHub release and choose the file for your operating system.</p>
         </div>
-        <div
-          data-platforms-grid
-          class="grid grid-cols-3 gap-5 min-[801px]:data-[has-detected=true]:grid-cols-[0.88fr_1.24fr_0.88fr] min-[801px]:data-[has-detected=true]:items-center max-[800px]:mx-auto max-[800px]:max-w-[500px] max-[800px]:grid-cols-1 max-[800px]:gap-3.5"
-        >
-          {platforms.map((platform) => (
-            <article class="group/platform relative flex min-w-0 flex-col rounded-[10px] border border-[#ffffff18] bg-[#ffffff02] p-[30px] transition-opacity duration-200 data-[detected=true]:border-[#3a88d6] data-[detected=true]:bg-[#0365db0c] min-[801px]:data-[detected=true]:p-8 min-[801px]:data-[detected=true]:shadow-[0_24px_60px_#0365db1a] min-[801px]:data-[secondary=true]:p-6 min-[801px]:data-[secondary=true]:opacity-85 min-[801px]:data-[secondary=true]:hover:opacity-100 max-[1050px]:p-6 max-[800px]:grid max-[800px]:grid-cols-[40px_1fr] max-[800px]:gap-x-[18px] max-[800px]:data-[detected=true]:order-first" data-platform={platform.symbol}>
-              <p data-detected-label class="absolute top-[30px] right-6 text-[.8125rem] text-[#9ebdff] max-[1050px]:top-6 max-[800px]:static max-[800px]:col-span-full max-[800px]:row-start-3 max-[800px]:mt-2.5" hidden>Detected OS</p>
-              <svg class="mb-[26px] size-8 shrink-0 text-[#a4b9ee] min-[801px]:group-data-[secondary=true]/platform:mb-4 min-[801px]:group-data-[secondary=true]/platform:size-7 max-[800px]:row-span-2 max-[800px]:mt-1 max-[800px]:mb-0" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
-                {platform.symbol === "windows" && <path d="m2 6 12-1.6v11H2V6Zm14-1.9L30 2v13.4H16V4.1ZM2 17h12v10.6L2 26V17Zm14 0h14v13l-14-2.1V17Z" />}
-                {platform.symbol === "apple" && <path d="M21 1c.4 3-1.8 6.4-4.6 6.3C16 4.5 18.5 1.3 21 1Zm5.7 22c-.9 2-1.4 2.8-2.6 4.5-1.5 2-3.5 4.5-6 3.5-2.2-.9-3.7-.9-6 0-2.5 1-4.4-1.2-5.9-3.3C1.9 21.6 1 13.5 4.5 9.8c2.5-2.6 6-2.4 8.1-1.4 1.3.6 2.3.6 3.8 0 2.8-1.2 6.2-1.2 8.6 1.5-7 3.7-5.8 10.6 1.7 13.1Z" />}
-                {platform.symbol === "linux" && <><path d="M16 2c-5 0-6 5-6 9 0 4-4 7-4 11 0 5 5 7 10 7s10-2 10-7c0-4-4-7-4-11 0-4-1-9-6-9Zm0 13c3 0 5 4 5 7s-2 4-5 4-5-1-5-4 2-7 5-7Z" /><circle cx="13" cy="10" r="1.5" fill="#0f0c29" /><circle cx="19" cy="10" r="1.5" fill="#0f0c29" /><path d="m12 13 4 3 4-3-4-2-4 2ZM4 25l8 3-1 3-10-2 3-4Zm24 0-8 3 1 3 10-2-3-4Z" /></>}
-              </svg>
-              <h3 class="text-[1.375rem] font-medium tracking-[-.03em] min-[801px]:group-data-[secondary=true]/platform:text-[1.2rem]">{platform.name}</h3>
-              <p class="mt-[5px] min-h-[2.9rem] text-sm leading-[1.65] text-[#a9a3c4] min-[801px]:group-data-[secondary=true]/platform:min-h-[2.4rem] min-[801px]:group-data-[secondary=true]/platform:text-[.8125rem] max-[800px]:col-start-2 max-[800px]:min-h-0">{platform.requirement}</p>
-              {platform.symbol === "linux" ? (
-                <div class="mt-5 flex flex-col min-[801px]:group-data-[secondary=true]/platform:mt-3.5 max-[800px]:col-span-full">
-                  <div class="mb-2 flex items-baseline justify-between gap-2 text-xs">
-                    <span class="font-medium text-[#c7c3e0]">Install script <span class="font-normal text-[#8e88ac]">(recommended)</span></span>
-                    <a class="shrink-0 text-[#9ebdff] underline-offset-4 transition-colors duration-200 hover:text-white hover:underline" href={linuxInstallScriptSource}>View script</a>
-                  </div>
-                  <div class="flex min-w-0 items-center gap-2 rounded-[8px] border border-[#ffffff1a] bg-[#07051c] py-1.5 pr-1.5 pl-3 transition-colors duration-200 group-data-[detected=true]/platform:border-[#3a88d666] group-data-[detected=true]/platform:bg-[#06041acc]">
-                    <span class="select-none font-mono text-xs text-[#6f7ca8]" aria-hidden="true">$</span>
-                    <code class="min-w-0 flex-1 truncate font-mono text-[.8125rem] leading-[1.5] text-[#dce7ff] min-[801px]:group-data-[secondary=true]/platform:text-xs" title={linuxInstallScript}>{linuxInstallScript}</code>
-                    <div class="relative shrink-0">
-                      <button
-                        type="button"
-                        data-copy-command={linuxInstallScript}
-                        data-copy-label="Copy install script"
-                        aria-label="Copy install script"
-                        aria-describedby="linux-copy-tooltip"
-                        class="peer inline-flex size-8 cursor-pointer items-center justify-center rounded-[6px] border border-[#ffffff14] bg-[#ffffff0a] text-[#c5d4ff] transition-colors duration-150 hover:border-[#ffffff2a] hover:bg-[#ffffff18] hover:text-white group-data-[detected=true]/platform:border-[#3a88d655] group-data-[detected=true]/platform:bg-[#0365db30] group-data-[detected=true]/platform:text-[#b7d4ff] group-data-[detected=true]/platform:hover:bg-[#0365db] group-data-[detected=true]/platform:hover:text-white"
-                      >
-                        <svg data-copy-icon="copy" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
-                        <svg data-copy-icon="check" class="hidden size-4 text-[#7ee8b7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
-                      </button>
-                      <span
-                        id="linux-copy-tooltip"
-                        role="tooltip"
-                        data-copy-tooltip
-                        class="pointer-events-none absolute right-0 bottom-full z-20 mb-2 whitespace-nowrap rounded-[6px] border border-[#ffffff22] bg-[#1a163a] px-2.5 py-1 text-xs font-medium text-[#f2f0ff] opacity-0 shadow-[0_8px_24px_#000a] transition-opacity duration-150 peer-hover:opacity-100 peer-focus-visible:opacity-100 peer-data-[copied=true]:opacity-100 peer-data-[tooltip-dismissed=true]:opacity-0"
-                      >
-                        Copy install script
-                      </span>
-                      <span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
-                    </div>
-                  </div>
-                  <div class="my-3 flex items-center gap-3 text-[.6875rem] tracking-[.06em] text-[#7f799e] uppercase" aria-hidden="true">
-                    <span class="h-px flex-1 bg-[#ffffff12]"></span>
-                    <span>or</span>
-                    <span class="h-px flex-1 bg-[#ffffff12]"></span>
-                  </div>
-                  <a
-                    class={button + " w-full border-[#ffffff16] bg-[#ffffff06] px-2.5 py-2.5 text-[.8125rem] text-[#cfcae6] hover:bg-[#ffffff12] hover:text-white min-[801px]:group-data-[secondary=true]/platform:py-2"}
-                    href={releases}
-                    aria-label={`${platform.downloadLabel} for ${platform.name}`}
-                  >
-                    {platform.downloadLabel}
-                  </a>
-                </div>
-              ) : (
-                <>
-                  <a class={button + " mt-[26px] w-full bg-[#302b63] hover:bg-[#0c6de5] px-2.5 py-3 text-sm group-data-[detected=true]/platform:bg-[#0365db] group-data-[detected=true]/platform:hover:bg-[#0c6de5] min-[801px]:group-data-[secondary=true]/platform:mt-4 min-[801px]:group-data-[secondary=true]/platform:py-2.5 min-[801px]:group-data-[secondary=true]/platform:text-[.8125rem] max-[800px]:col-span-full"} href={releases} aria-label={`${platform.downloadLabel} for ${platform.name}`}>{platform.downloadLabel}</a>
-                  <span class="mt-2.5 block text-center text-xs leading-[1.65] text-[#9f98b9] max-[800px]:col-span-full">{platform.format}</span>
-                </>
-              )}
-              <p class="mt-6 mb-5 text-sm leading-[1.65] text-[#b2acc9] min-[801px]:group-data-[secondary=true]/platform:mt-4 min-[801px]:group-data-[secondary=true]/platform:mb-3.5 min-[801px]:group-data-[secondary=true]/platform:text-[.8125rem] max-[800px]:col-span-full max-[800px]:mt-4">{platform.note}</p>
-              <details class={disclosure + " mt-auto [&_p]:pb-3.5 [&_p]:text-sm [&_p]:leading-[1.65] [&_p]:text-[#b4adcb] max-[800px]:col-span-full"}>
-                <summary class={summary + " min-h-11 py-2.5 text-sm"}>Installation steps</summary>
-                {platform.symbol === "windows" && <p>Run the installer and follow the setup wizard. Altus is unsigned. If Windows shows a SmartScreen prompt, use “More info” and then “Run anyway” to continue.</p>}
-                {platform.symbol === "apple" && <>
-                  <p>Open the .dmg and drag Altus into Applications. On Apple silicon, run this command in Terminal if macOS says Altus is damaged:</p>
-                  <pre class={installCommand}><code>sudo xattr -d com.apple.quarantine /Applications/Altus.app</code></pre>
-                </>}
-                {platform.symbol === "linux" && <>
-                  <p>Run the install script above in a terminal to install or update in place. See the <a class="text-[#b7caff] underline underline-offset-4 hover:text-white" href={`${repository}#linux`}>README</a> for specific versions, building from source, system-wide install, and uninstall options.</p>
-                  <p>If you downloaded the AppImage manually, make it executable:</p>
-                  <pre class={installCommand}><code>chmod +x ./Altus-*.AppImage</code></pre>
-                  <p>Then double-click the AppImage to open Altus.</p>
-                </>}
-              </details>
-            </article>
-          ))}
-        </div>
+        <DownloadSection repository={repository} />
         <p class="mt-7 text-center text-[.8125rem] leading-[1.9] text-[#9e97b9] [&_a]:text-[#b7caff] [&_a]:underline [&_a]:underline-offset-4 max-[480px]:text-left">Downloads are hosted on GitHub. Choose the file for your platform on the release page.<br /><a href={`${repository}#installation`}>Installation help</a><span aria-hidden="true"> · </span><a href={`${repository}/releases`}>All releases & release notes</a></p>
       </section>
     </main>
@@ -445,172 +229,5 @@ const platforms = [
       <div class="flex flex-wrap items-start gap-6 text-[.8125rem] text-[#b9b3cd] [&_a:hover]:text-white max-[800px]:gap-x-6 max-[800px]:gap-y-3"><a href="/">Made by Aman Harwara</a><a href={repository}>Source code</a><a href={`${repository}/issues`}>Report an issue</a></div>
       <p class="col-span-full text-xs leading-[1.65] text-[#958daa]">An independent client for WhatsApp Web. Not affiliated with WhatsApp or Meta.</p>
     </footer>
-
-    <script>
-      const themeWipe = document.querySelector<HTMLElement>("[data-theme-wipe]");
-      if (themeWipe) {
-        const wipePicks = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-wipe-pick]"));
-        const wipeLabel = themeWipe.querySelector<HTMLElement>("[data-wipe-label]");
-        let wipePct = 48;
-        let dragging = false;
-
-        function setWipe(pct: number) {
-          wipePct = Math.max(12, Math.min(88, pct));
-          themeWipe.style.setProperty("--wipe", `${wipePct.toFixed(1)}%`);
-          themeWipe.setAttribute("aria-valuenow", String(Math.round(wipePct)));
-        }
-
-        function updateFromClientX(clientX: number) {
-          const rect = themeWipe.getBoundingClientRect();
-          if (rect.width > 0) setWipe(((clientX - rect.left) / rect.width) * 100);
-        }
-
-        themeWipe.addEventListener("pointerdown", (event) => {
-          dragging = true;
-          themeWipe.setPointerCapture?.(event.pointerId);
-          updateFromClientX(event.clientX);
-        });
-        themeWipe.addEventListener("pointermove", (event) => {
-          if (event.pointerType === "mouse" || dragging) updateFromClientX(event.clientX);
-        });
-        themeWipe.addEventListener("pointerup", () => { dragging = false; });
-        themeWipe.addEventListener("pointercancel", () => { dragging = false; });
-        themeWipe.addEventListener("keydown", (event) => {
-          if (event.key === "ArrowLeft") { event.preventDefault(); setWipe(wipePct - 5); }
-          else if (event.key === "ArrowRight") { event.preventDefault(); setWipe(wipePct + 5); }
-          else if (event.key === "Home") { event.preventDefault(); setWipe(12); }
-          else if (event.key === "End") { event.preventDefault(); setWipe(88); }
-        });
-
-        const customPanel = document.querySelector<HTMLElement>("[data-custom-panel]");
-        const customModeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-custom-mode]"));
-        const customPanes = Array.from(document.querySelectorAll<HTMLElement>("[data-custom-pane]"));
-
-        function showCustomPanel(show: boolean) {
-          themeWipe.classList.toggle("hidden", show);
-          if (customPanel) {
-            customPanel.classList.toggle("hidden", !show);
-            customPanel.classList.toggle("flex", show);
-          }
-        }
-
-        customModeBtns.forEach((btn) => btn.addEventListener("click", () => {
-          const mode = btn.dataset.customMode ?? "colors";
-          customModeBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-          customPanes.forEach((pane) => {
-            const active = pane.dataset.customPane === mode;
-            pane.classList.toggle("hidden", !active);
-            if (pane.dataset.customPane === "colors") pane.classList.toggle("flex", active);
-          });
-        }));
-
-        wipePicks.forEach((btn) => btn.addEventListener("click", () => {
-          const id = btn.dataset.wipePick ?? "altus";
-          wipePicks.forEach((candidate) => candidate.setAttribute("aria-pressed", String(candidate === btn)));
-          if (id === "custom") {
-            showCustomPanel(true);
-            return;
-          }
-          showCustomPanel(false);
-          themeWipe.dataset.wipeTheme = id;
-          if (wipeLabel) wipeLabel.textContent = btn.dataset.wipeName ?? "Altus";
-        }));
-
-        const miniWipe = document.querySelector<HTMLElement>("[data-mini-wipe]");
-        if (miniWipe) {
-          let miniPct = 50;
-          let miniDragging = false;
-          function setMiniWipe(pct: number) {
-            miniPct = Math.max(12, Math.min(88, pct));
-            miniWipe.style.setProperty("--mini-wipe", `${miniPct.toFixed(1)}%`);
-            miniWipe.setAttribute("aria-valuenow", String(Math.round(miniPct)));
-          }
-          function updateMini(clientX: number) {
-            const rect = miniWipe.getBoundingClientRect();
-            if (rect.width > 0) setMiniWipe(((clientX - rect.left) / rect.width) * 100);
-          }
-          miniWipe.addEventListener("pointerdown", (event) => {
-            miniDragging = true;
-            miniWipe.setPointerCapture?.(event.pointerId);
-            updateMini(event.clientX);
-          });
-          miniWipe.addEventListener("pointermove", (event) => {
-            if (event.pointerType === "mouse" || miniDragging) updateMini(event.clientX);
-          });
-          miniWipe.addEventListener("pointerup", () => { miniDragging = false; });
-          miniWipe.addEventListener("pointercancel", () => { miniDragging = false; });
-          miniWipe.addEventListener("keydown", (event) => {
-            if (event.key === "ArrowLeft") { event.preventDefault(); setMiniWipe(miniPct - 5); }
-            else if (event.key === "ArrowRight") { event.preventDefault(); setMiniWipe(miniPct + 5); }
-            else if (event.key === "Home") { event.preventDefault(); setMiniWipe(12); }
-            else if (event.key === "End") { event.preventDefault(); setMiniWipe(88); }
-          });
-          setMiniWipe(50);
-        }
-
-        setWipe(48);
-      }
-      const userAgent = navigator.userAgent;
-      const platformName = (navigator as Navigator & { userAgentData?: { platform: string } }).userAgentData?.platform || userAgent;
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(userAgent) || (/Mac/i.test(platformName) && navigator.maxTouchPoints > 1);
-      const detectedPlatform = isMobile ? null : /Win/i.test(platformName) ? "windows" : /Mac/i.test(platformName) ? "apple" : /Linux/i.test(platformName) ? "linux" : null;
-      const platformsGrid = document.querySelector<HTMLElement>("[data-platforms-grid]");
-      const platformCard = detectedPlatform ? document.querySelector<HTMLElement>(`[data-platform="${detectedPlatform}"]`) : null;
-      if (platformCard && platformsGrid) {
-        const allCards = Array.from(platformsGrid.querySelectorAll<HTMLElement>("[data-platform]"));
-        const otherCards = allCards.filter((card) => card !== platformCard);
-        platformsGrid.dataset.hasDetected = "true";
-        platformCard.dataset.detected = "true";
-        otherCards.forEach((card) => { card.dataset.secondary = "true"; });
-        if (otherCards.length === 2) {
-          platformsGrid.replaceChildren(otherCards[0], platformCard, otherCards[1]);
-        }
-        const label = platformCard.querySelector<HTMLElement>("[data-detected-label]");
-        if (label) label.hidden = false;
-      }
-      document.querySelectorAll<HTMLButtonElement>("[data-copy-command]").forEach((btn) => {
-        const defaultLabel = btn.dataset.copyLabel ?? btn.getAttribute("aria-label") ?? "Copy command";
-        const wrapper = btn.parentElement;
-        const tooltip = wrapper?.querySelector<HTMLElement>("[data-copy-tooltip]");
-        const status = wrapper?.querySelector<HTMLElement>("[data-copy-status]");
-        const copyIcon = btn.querySelector<SVGElement>('[data-copy-icon="copy"]');
-        const checkIcon = btn.querySelector<SVGElement>('[data-copy-icon="check"]');
-        let resetTimer: number | undefined;
-
-        const resetState = () => {
-          delete btn.dataset.copied;
-          if (tooltip) tooltip.textContent = defaultLabel;
-          copyIcon?.classList.remove("hidden");
-          checkIcon?.classList.add("hidden");
-          if (status) status.textContent = "";
-        };
-
-        btn.addEventListener("keydown", (event) => {
-          if (event.key === "Escape") btn.dataset.tooltipDismissed = "true";
-        });
-        btn.addEventListener("blur", () => { delete btn.dataset.tooltipDismissed; });
-        btn.addEventListener("pointerleave", () => { delete btn.dataset.tooltipDismissed; });
-
-        btn.addEventListener("click", async () => {
-          const command = btn.dataset.copyCommand;
-          if (!command) return;
-          delete btn.dataset.tooltipDismissed;
-          try {
-            await navigator.clipboard.writeText(command);
-            btn.dataset.copied = "true";
-            if (tooltip) tooltip.textContent = "Copied!";
-            copyIcon?.classList.add("hidden");
-            checkIcon?.classList.remove("hidden");
-            if (status) status.textContent = "Install script copied to clipboard.";
-          } catch {
-            btn.dataset.copied = "true";
-            if (tooltip) tooltip.textContent = "Copy failed";
-            if (status) status.textContent = "Failed to copy install script.";
-          }
-          window.clearTimeout(resetTimer);
-          resetTimer = window.setTimeout(resetState, 1800);
-        });
-      });
-    </script>
-</body>
+  </body>
 </html>

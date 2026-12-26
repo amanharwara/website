@@ -1,3 +1,4 @@
 @import "tailwindcss" source(none);
 @source "../pages/altus.astro";
+@source "../components/altus";
 @source "../icons/Github.astro";

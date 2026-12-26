@@ -1,5 +1,6 @@
 @import "tailwindcss" source("..");
 @source not "../pages/altus.astro";
+@source not "../components/altus";
 
 @theme {
   --shadow-card: 0 0 0 1.25rem --alpha(var(--color-slate-950) / 50%);

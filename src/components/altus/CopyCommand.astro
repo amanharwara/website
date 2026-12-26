@@ -1,0 +1,100 @@
+---
+interface Props {
+  command: string;
+  label?: string;
+  tooltipId: string;
+}
+
+const { command, label = "Copy command", tooltipId } = Astro.props;
+---
+
+<altus-copy-command
+  data-command={command}
+  data-label={label}
+  class="flex min-w-0 items-center gap-2 rounded-[8px] border border-[#ffffff1a] bg-[#07051c] py-1.5 pr-1.5 pl-3 transition-colors duration-200 group-data-[detected=true]/platform:border-[#3a88d666] group-data-[detected=true]/platform:bg-[#06041acc]"
+>
+  <span class="select-none font-mono text-xs text-[#6f7ca8]" aria-hidden="true">$</span>
+  <code
+    class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap select-all font-mono text-[.8125rem] leading-[1.5] text-[#dce7ff] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[801px]:group-data-[secondary=true]/platform:text-xs"
+    title={command}
+  >{command}</code>
+  <div class="group/copy relative shrink-0" data-copy-wrap data-copy-state="idle" data-js-only>
+    <button
+      type="button"
+      data-copy-btn
+      aria-label={label}
+      aria-describedby={tooltipId}
+      class="inline-flex size-8 cursor-pointer items-center justify-center rounded-[6px] border border-[#ffffff14] bg-[#ffffff0a] text-[#c5d4ff] transition-colors duration-150 hover:border-[#ffffff2a] hover:bg-[#ffffff18] hover:text-white group-data-[detected=true]/platform:border-[#3a88d655] group-data-[detected=true]/platform:bg-[#0365db30] group-data-[detected=true]/platform:text-[#b7d4ff] group-data-[detected=true]/platform:hover:bg-[#0365db] group-data-[detected=true]/platform:hover:text-white"
+    >
+      <svg class="size-4 group-data-[copy-state=copied]/copy:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+      <svg class="hidden size-4 text-[#7ee8b7] group-data-[copy-state=copied]/copy:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+    </button>
+    <span
+      id={tooltipId}
+      role="tooltip"
+      data-copy-tooltip
+      class="pointer-events-none absolute right-0 bottom-full z-20 mb-2 whitespace-nowrap rounded-[6px] border border-[#ffffff22] bg-[#1a163a] px-2.5 py-1 text-xs font-medium text-[#f2f0ff] opacity-0 shadow-[0_8px_24px_#000a] transition-opacity duration-150 after:absolute after:inset-x-0 after:top-full after:h-2 after:content-[''] group-hover/copy:pointer-events-auto group-hover/copy:opacity-100 group-focus-within/copy:pointer-events-auto group-focus-within/copy:opacity-100 group-data-[copy-state=copied]/copy:pointer-events-auto group-data-[copy-state=copied]/copy:opacity-100 group-data-[copy-state=error]/copy:pointer-events-auto group-data-[copy-state=error]/copy:opacity-100 group-data-[tooltip-dismissed=true]/copy:pointer-events-none group-data-[tooltip-dismissed=true]/copy:opacity-0"
+    >
+      {label}
+    </span>
+    <span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
+  </div>
+</altus-copy-command>
+
+<script>
+  class AltusCopyCommand extends HTMLElement {
+    private resetTimer: number | undefined;
+    private ac: AbortController | undefined;
+
+    connectedCallback() {
+      this.ac?.abort();
+      this.ac = new AbortController();
+      const { signal } = this.ac;
+
+      const wrap = this.querySelector<HTMLElement>("[data-copy-wrap]");
+      const btn = this.querySelector<HTMLButtonElement>("[data-copy-btn]");
+      const tooltip = this.querySelector<HTMLElement>("[data-copy-tooltip]");
+      const status = this.querySelector<HTMLElement>("[data-copy-status]");
+      const command = this.dataset.command;
+      const defaultLabel = this.dataset.label ?? "Copy command";
+      if (!wrap || !btn || !command) return;
+
+      const setState = (state: "idle" | "copied" | "error", tip: string, live: string) => {
+        wrap.dataset.copyState = state;
+        if (tooltip) tooltip.textContent = tip;
+        if (status) status.textContent = live;
+      };
+
+      const clearDismissed = () => {
+        delete wrap.dataset.tooltipDismissed;
+      };
+
+      btn.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") wrap.dataset.tooltipDismissed = "true";
+      }, { signal });
+      btn.addEventListener("blur", clearDismissed, { signal });
+      wrap.addEventListener("pointerleave", clearDismissed, { signal });
+
+      btn.addEventListener("click", async () => {
+        clearDismissed();
+        try {
+          await navigator.clipboard.writeText(command);
+          setState("copied", "Copied!", "Install script copied to clipboard.");
+        } catch {
+          setState("error", "Copy failed", "Failed to copy install script.");
+        }
+        window.clearTimeout(this.resetTimer);
+        this.resetTimer = window.setTimeout(() => setState("idle", defaultLabel, ""), 1800);
+      }, { signal });
+    }
+
+    disconnectedCallback() {
+      this.ac?.abort();
+      window.clearTimeout(this.resetTimer);
+    }
+  }
+
+  if (!customElements.get("altus-copy-command")) {
+    customElements.define("altus-copy-command", AltusCopyCommand);
+  }
+</script>
