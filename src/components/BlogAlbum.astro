@@ -1,0 +1,41 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+
+interface Props {
+  cover: string;
+  title: string;
+  artist: string;
+  href: string;
+  rank?: string;
+  genre?: string;
+  grid?: boolean;
+}
+
+const { cover, title, artist, href, rank, genre, grid } = Astro.props;
+const covers = import.meta.glob<ImageMetadata>("../assets/blog/*.webp", {
+  eager: true,
+  import: "default",
+});
+const image = covers[`../assets/blog/${cover}.webp`];
+if (!image) throw new Error(`Missing blog cover for ${title}: ${cover}`);
+---
+
+<a class="album" href={href} target="_blank" rel="noreferrer noopener">
+  <Image
+    src={image}
+    width={grid ? 240 : 128}
+    widths={grid ? [80, 144, 192, 240, 320, 384, 448] : [64, 96, 128, 192, 256]}
+    sizes={grid
+      ? "auto, (max-width: 23rem) 25vw, (min-width: 48rem) 240px, 40vw"
+      : "auto, (min-width: 640px) 128px, 20vw"}
+    loading="lazy"
+    alt=""
+  />
+  <div>
+    {rank && <small class="rank">{rank}</small>}
+    <strong>{title}</strong>
+    {artist}
+    {genre && <small>{genre}</small>}
+  </div>
+</a>

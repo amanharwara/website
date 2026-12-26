@@ -1,12 +1,19 @@
 ---
 export interface Props {
   title: string;
+  description?: string;
   viewTransitions?: boolean;
   wide?: boolean;
   fullBleed?: boolean;
 }
 
-const { title, viewTransitions = false, wide = false, fullBleed = false } = Astro.props;
+const {
+  title,
+  description = "I'm a software developer from India, usually working with web technologies. I also dabble in making ambient & electronic music.",
+  viewTransitions = false,
+  wide = false,
+  fullBleed = false,
+} = Astro.props;
 
 import { ClientRouter } from "astro:transitions";
 import "../styles/tailwind.css";
@@ -20,10 +27,7 @@ import "../styles/inter.css";
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
-    <meta
-      name="description"
-      content="I'm a software developer from India, usually working with web technologies. I also dabble in making ambient & electronic music."
-    />
+    <meta name="description" content={description} />
     <title>{title}</title>
     <slot name="head" />
     {viewTransitions && <ClientRouter />}
